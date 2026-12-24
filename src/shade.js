@@ -109,7 +109,7 @@ export function material(kind, o = {}) {
   m.userData.depth = dm; mats.push(m); return m;
 }
 export function instanceMatrices(geo, list) { // static instances: list of Matrix4
-  const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
+  const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; g.userData = geo.userData; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
   const d = new Float32Array(list.length * 16); list.forEach((m, i) => d.set(m.elements, i * 16)); const ib = new THREE.InstancedInterleavedBuffer(d, 16);
   ['iA', 'iB', 'iC', 'iD'].forEach((n, i) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(ib, 4, i * 4))); g.instanceCount = list.length; return g;
 }

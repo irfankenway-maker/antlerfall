@@ -32,6 +32,12 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - `mother`, the Hoarmother: `rift` (three lanes), `gale` (a cone that stops turning before it blows, at most five bites) and falling ice. `LORD(kind)` is true for both great lords.
 - Winning an ice road raises `char.off`, so the depth goes up and the wood's story waits where it was.
 
+## 0.8.2: a lighter, clearer fight
+
+- `lighten()` in `assets.js` builds a second, short index for big models; the shadow pass in `render.js` uses it. Trees use a merged index everywhere. Beasts outside the view are not drawn (`Crowd.draw`).
+- Damage numbers look for a free place, small ones give way to newer ones, big ones move up. Names of finds fade while beasts are close.
+- Less glow in crowds; lords keep their own colours when marked.
+
 ## 0.8.1: a clearer first road
 
 - A leader hidden behind a lord, a named beast or a bear shows through it as a pale (Wystan) or gold (Maud) shape: `through()` in `hero.js`.
