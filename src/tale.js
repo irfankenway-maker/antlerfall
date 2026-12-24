@@ -1,5 +1,5 @@
 import LINES from './lines.json';
-import { GLADES, edge, solids } from './land.js';
+import { GLADES, edge, solids, land } from './land.js';
 // The story: who says what, and when. Every beat is told once to each hunter. Fights are never stopped for it.
 const URL_ = import.meta.glob('./assets/voice/*.ogg', { eager: true, query: '?url', import: 'default' }), url = i => URL_[`./assets/voice/${i}.ogg`], hyp = Math.hypot;
 export const WHO = LINES._who, text = i => LINES[i][1], who = i => LINES[i][0];
@@ -14,7 +14,7 @@ const BEATS = [
   [6, 'start', 0, 'f1 f2 f3', 1], [7, 'start', 0, 'g1 g2+ g3+'], [8, 'start', 0, 'g4 g5+ g6+'], [9, 'start', 0, 'g7'], [10, 'start', 0, 'g8', 1],
 ];
 // what the two lords of the gate say, by how far the story is; four more pairs go round for ever
-const LORDS = { herald: [['a8 a9', 'a10 a11'], ['c4 c5', 'c6'], ['e4 e5', 'e6'], ['g11', 'g12'], ['g13', 'g14'], ['g22', 'g23'], ['g24', 'g25']], king: [['b6 b7', 'b9 b8+'], ['d5 d6', 'd7'], ['f4 f5', 'f6 f7'], ['g9', 'g10'], ['g15', 'g16'], ['g17', 'g18'], ['g19 g20', 'g21']] };
+const LORDS = { herald: [['a8 a9', 'a10 a11'], ['c4 c5', 'c6'], ['e4 e5', 'e6'], ['g11', 'g12'], ['g13', 'g14'], ['g22', 'g23'], ['g24', 'g25']], king: [['b6 b7', 'b9 b8+'], ['d5 d6', 'd7'], ['f4 f5', 'f6 f7'], ['g9', 'g10'], ['g15', 'g16'], ['g17', 'g18'], ['g19 g20', 'g21']], mother: [['i4 i5+', 'i6 i7+'], ['i8+ i9', 'i10'], ['i11', 'i12+ i13']] };
 export class Tale {
   constructor(o) { Object.assign(this, o); this.q = []; this.now = null; this.gap = 0; this.tick = 0; this.wait = {}; this.calm = 9; this.idle = 0; }
   get g() { return this.game; }
@@ -41,16 +41,16 @@ export class Tale {
   look() {
     const g = this.g, h = g.hero, run = g.run; if (!run || h.dead || g.scene) return; if (g.clock > 6) this.warm(); if (run.home) return; const awake = g.foes.some(f => !f.dead && !f.far && f.state !== 'sleep'); this.calm = awake ? 0 : this.calm + .25; if (awake && !this.was && this.calm === 0) this.bark('m_f', .4, 26); this.was = awake; if (run.hall) { if (awake) { this.idle = 0; if (h.hp < h.max * .3) this.bark('m_l', .5, 20); return; } if (this.now || this.q.length || this.calm < 1.5 || !this.open()) return; const k = g.glade === 0 && 'u3 u4+' || g.glade === 1 && 'u8+ u9', id = k && k.split(' ')[0]; if (k && !this.heard(id)) { this.told(id); this.say(k); g.keep(); } return; }
     if (awake || this.now || this.q.length) { if (awake) this.idle = 0; if (awake && h.hp < h.max * .3) this.bark('m_l', .5, 20); return; } if (this.calm < 1 || !this.open()) return;
-    const ch = g.char.story || 1, F = this.friend(); for (const [c, when, n, lines, f] of BEATS) { const k = lines.split(' ')[0]; if (c !== ch && !(when === 'met') || f && !F || this.heard(k)) continue; const ok = when === 'start' ? g.clock > 3 : when === 'met' ? F && this.calm > 1.2 : when === 'at' ? g.glade === n : g.glade === n && !g.foes.some(q => !q.dead && q.pack >= 0 && g.packs[q.pack].g === n && !g.packs[q.pack].tight); if (!ok) continue; this.told(k); this.say(lines); g.keep(); return; }
+    const ch = g.char.story || 1, F = this.friend(); if (land.ice) { const k = g.clock > 3 && !this.heard('i1') ? 'i1 i2+' : g.glade === 4 && F && !this.heard('i14') ? 'i14 i15' : 0; if (k) { this.told(k.split(' ')[0]); this.say(k); g.keep(); return; } } else for (const [c, when, n, lines, f] of BEATS) { const k = lines.split(' ')[0]; if (c !== ch && !(when === 'met') || f && !F || this.heard(k)) continue; const ok = when === 'start' ? g.clock > 3 : when === 'met' ? F && this.calm > 1.2 : when === 'at' ? g.glade === n : g.glade === n && !g.foes.some(q => !q.dead && q.pack >= 0 && g.packs[q.pack].g === n && !g.packs[q.pack].tight); if (!ok) continue; this.told(k); this.say(lines); g.keep(); return; }
     if (F && (this.idle += .25) > 28) { this.idle = 0; this.bark('m_w', .8, 40); }
   }
   lord(kind, falls) {
-    const g = this.g, c = g.char, m = c.met ||= {}, ch = c.story || 1, A = LORDS[kind]; if (falls) m[kind] = (m[kind] || 0) + 1; if (!this.open()) return false;
+    const g = this.g, c = g.char, m = c.met ||= {}, ch = c.story || 1, A = LORDS[kind]; if (kind === 'mother') { if (!falls) { if (g.run.spoke || !this.open()) return false; g.run.spoke = 1; } this.say(A[(m.mother || 0) % A.length][falls ? 1 : 0], { now: 1 }); if (falls) m.mother = (m.mother || 0) + 1; return false; } if (falls) m[kind] = (m[kind] || 0) + 1; if (!this.open()) return false;
     if (!falls && g.run.spoke) { const L = [1, 2, 3].map(n => `t_${kind[0]}${n}`).filter(k => k !== this.last); this.last = L[Math.floor(Math.random() * L.length)]; this.say(this.last, { now: 1 }); return false; } if (!falls) g.run.spoke = 1;
     const last = falls && kind === 'king' && ch === 6 && !c.ended; this.say(A[ch < 7 ? ch - 1 >> 1 : 3 + (ch - 7 >> 1) % (A.length - 3)][falls ? 1 : 0], { now: 1, end: last ? () => g.finale() : undefined }); return last;
   }
   // ---- voices left behind at the old places
-  echoes() { const g = this.g, c = g.char, H = c.echo ||= []; return GLADES.map(G => { if (!G.mark || !G.at) return null; const id = [1, 2].map(n => G.mark + n).find(i => !H.includes(i)); if (!id) return null; let b = null, s = -9; for (let i = 0; i < 24; i++) { const a = 1.57 + (i % 2 ? 1 : -1) * i * .13, r = G.at[2] + 1.5, x = G.at[0] + Math.cos(a) * r, z = G.at[1] + Math.sin(a) * r, v = Math.min(1.2, -edge(x, z)) - i * .03 - (solids.some(q => hyp(q[0] - x, q[1] - z) < q[2] + .7) ? 5 : 0); if (v > s) { s = v; b = [x, z]; } } return { id, x: b[0], z: b[1], t: 0 }; }).filter(Boolean); }
+  echoes() { const g = this.g, c = g.char, H = c.echo ||= []; return GLADES.map(G => { if (!G.mark || !G.at || land.ice) return null; const id = [1, 2].map(n => G.mark + n).find(i => !H.includes(i)); if (!id) return null; let b = null, s = -9; for (let i = 0; i < 24; i++) { const a = 1.57 + (i % 2 ? 1 : -1) * i * .13, r = G.at[2] + 1.5, x = G.at[0] + Math.cos(a) * r, z = G.at[1] + Math.sin(a) * r, v = Math.min(1.2, -edge(x, z)) - i * .03 - (solids.some(q => hyp(q[0] - x, q[1] - z) < q[2] + .7) ? 5 : 0); if (v > s) { s = v; b = [x, z]; } } return { id, x: b[0], z: b[1], t: 0 }; }).filter(Boolean); }
   hear(i) { if (this.replay) this.stop(); else this.aside = this.q; this.replay = 1; this.q = [{ i, rep: 1, end: () => this.unhear() }]; this.gap = 0; this.audio.fetch(url(i)); } // the story waits while an old voice is heard again
   unhear() { if (!this.replay) return; this.replay = 0; if (this.now) this.stop(); this.q = this.aside || []; this.aside = null; }
 }

@@ -394,6 +394,81 @@
 "That was well said.",
 1.84
 ],
+"i1": [
+"wystan",
+"The sea stops here.",
+1.55
+],
+"i4": [
+"wystan",
+"She carries their dead.",
+1.58
+],
+"i6": [
+"wystan",
+"Put them down. It is over.",
+2.12
+],
+"i9": [
+"wystan",
+"Then we ask her to stop.",
+1.79
+],
+"i10": [
+"wystan",
+"Rest, old one.",
+1.53
+],
+"i11": [
+"wystan",
+"She is looking for a grave.",
+1.81
+],
+"i13": [
+"wystan",
+"We dig.",
+0.96
+],
+"i15": [
+"wystan",
+"The same water.",
+1.41
+],
+"i2": [
+"maud",
+"My gran said giants walked out on it and lay down. I thought that was a bedtime story.",
+4.83
+],
+"i3": [
+"maud",
+"Under the snow! Wystan, they're under the snow!",
+2.36
+],
+"i5": [
+"maud",
+"All of them? Where is she taking them?",
+1.85
+],
+"i7": [
+"maud",
+"Look. The candles are going out, one by one. I think that's good.",
+3.31
+],
+"i8": [
+"maud",
+"She's walking again. Nobody told her they're all gone.",
+2.87
+],
+"i12": [
+"maud",
+"What happens when she finds one big enough?",
+2.23
+],
+"i14": [
+"maud",
+"Nothing that size should ever have to be afraid. What were they running from?",
+3.87
+],
 "t_h1": [
 "herald",
 "Again?",
@@ -929,7 +1004,7 @@
 "brand": "Brand",
 "isa": "Isa",
 "rafe": "Rafe",
-"lostm": "A voice in the roots",
-"lostf": "A voice in the roots"
+"lostm": "A trapped voice",
+"lostf": "A trapped voice"
 }
 }
