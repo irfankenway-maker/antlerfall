@@ -87,12 +87,20 @@ def rock(seed=3):
     rng = np.random.default_rng(seed); m = Model(.12)
     for i in range(6): m.box((rng.uniform(-.5, .5), rng.uniform(0, .45), rng.uniform(-.5, .5)), tuple(rng.uniform(.28, .62, 3)), ST2 if i % 2 else ST, None, .1, R=rot(*rng.uniform(-1, 1, 3)), r=.08)
     m.disp = lambda P: .07 * fbm(P, 1.9) + .03 * fbm(P + 5, 5); m.paint = mossy(.6, .4); return m
-def stump():
-    rng = np.random.default_rng(4); m = Model(.15); m.cone((0, -.3, 0), (0, .95, 0), .72, .55, BK, None); m.ell((0, 1.1, 0), (.42, .22, .42), '#6d5638', None, .05, cut=True)
-    for i in range(8):
-        a = i / 8 * 6.28 + rng.uniform(-.2, .2); m.curve([(np.cos(a) * r, max(.55 - r * .42, -.12), np.sin(a) * r) for r in (.3, .7, 1.1, 1.6)], [.26, .2, .14, .04], BK2, None, .12)
-        m.cone((np.cos(a) * .53, .85, np.sin(a) * .53), (np.cos(a) * .56, 1.05 + rng.uniform(0, .55), np.sin(a) * .56), .12, .02, BK, None, .06)
-    m.disp = lambda P: .06 * np.abs(noise(P * np.array([1, .2, 1], np.float32), 5)) - .02; m.paint = mossy(.9, .3); return m
+def stump(): # an old felled oak: flat pale top, a torn splinter edge, ridged bark, low roots
+    rng = np.random.default_rng(4); m = Model(.06); m.cone((0, -.3, 0), (0, .5, 0), .84, .7, BK, None, .1); m.cone((0, .2, 0), (0, .3, 0), .57, .57, '#a5875c', None, .01)
+    m.box((0, 1.12, 0), (1.3, .55, 1.3), '#a5875c', None, .02, cut=True)
+    m.cone((0, .1, 0), (0, .16, 0), .5, .5, '#a5875c', None, .01)
+    for i in range(15):
+        a = i / 15 * 6.28 + rng.uniform(-.12, .12); m.cone((np.cos(a) * .66, .3, np.sin(a) * .66), (np.cos(a) * .69, .6 + rng.uniform(.1, .34) * (i % 3 == 0) + rng.uniform(0, .07), np.sin(a) * .69), .13, .025, BK2 if i % 2 else BK, None, .03)
+    for i in range(6):
+        a = i / 6 * 6.28 + rng.uniform(-.3, .3); m.curve([(np.cos(a) * r, h, np.sin(a) * r) for r, h in ((.5, .22), (.85, .06), (1.15, -.06), (1.5, -.22))], [.24, .17, .11, .05], BK2, None, .1)
+    m.disp = lambda P: .07 * np.abs(noise(P * np.array([1, .12, 1], np.float32), 7)) * (P[:, 1] < .5) - .01
+    base = mossy(.4, .75)
+    def paint(v, n, c, e, g, ao):
+        r = np.hypot(v[:, 0], v[:, 2]); top = ((v[:, 1] > .48) & (n[:, 1] > .7) & (r < .66))[:, None]; c, e, g = base(v, n, c, e, g, ao); ring = .75 + .25 * np.sin(r * 58 + 2 * noise(v, 3))[:, None]
+        return np.where(top, np.array(hexc('#9a7d55')) * ring, c), e, np.where(top[:, 0], .1, g)
+    m.paint = paint; return m
 def thorn():
     """eruption spike, along +y, base at the origin, about 1.6 high"""
     m = Model(.05)

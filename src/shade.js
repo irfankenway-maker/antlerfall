@@ -67,11 +67,11 @@ const VHEAD = {
 export const mats = [];
 export function material(kind, o = {}) {
   const defs = { ...(o.defines || {}) }; if (kind === 'crowd') defs.CROWD = 1;
-  const uni = { ...U, uGlow: { value: 1 }, uFlash: { value: 0 }, uTint: { value: new THREE.Color(1, 1, 1) }, uGhost: { value: 0 }, uDetail: { value: o.detail ?? .5 }, uDS: { value: o.dscale ?? .5 }, uBones: { value: null }, uRimK: { value: o.rim ?? 1 }, uWind: { value: o.wind ?? 0 }, ...(o.uniforms || {}) };
+  const uni = { ...U, uGlow: { value: 1 }, uFlash: { value: 0 }, uTint: { value: new THREE.Color(1, 1, 1) }, uGhost: { value: 0 }, uEdge: { value: new THREE.Color(0, 0, 0) }, uDetail: { value: o.detail ?? .5 }, uDS: { value: o.dscale ?? .5 }, uBones: { value: null }, uRimK: { value: o.rim ?? 1 }, uWind: { value: o.wind ?? 0 }, ...(o.uniforms || {}) };
   const vs = `attribute vec4 aCol,aX; varying vec3 vP,vN,vO; varying vec4 vC; varying vec3 vX; uniform float uTime,uWind; ${VHEAD[kind]}
     void main(){ vec3 P,N; ${VERT[kind]} if(uWind>0.){ P.xz+=aX.z*uWind*vec2(sin(uTime*2.1+P.z*2.+P.y*3.),cos(uTime*1.7+P.x*2.+P.y*2.6)); }
     vP=P; vN=N; vO=position; vC=aCol; vX=aX.xyz; gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`;
-  const fs = `varying vec3 vP,vN,vO; varying vec4 vC; varying vec3 vX; uniform float uGlow,uFlash,uGhost,uDetail,uDS,uRimK; uniform vec3 uTint; ${LIGHT}
+  const fs = `varying vec3 vP,vN,vO; varying vec4 vC; varying vec3 vX; uniform float uGlow,uFlash,uGhost,uDetail,uDS,uRimK; uniform vec3 uTint,uEdge; ${LIGHT}
     #ifdef CROWD
     varying vec4 vI;
     #endif
@@ -82,11 +82,15 @@ export function material(kind, o = {}) {
       #ifdef CROWD
       float dis=vI.z; if(dis>0.){ float e=texture2D(uNoise,vO.xy*.55+vO.z*.4).r*.75+.12; if(e<dis) discard; em=max(em,smoothstep(.06,.0,e-dis)); if(e-dis<.06) alb=vec3(1.,.12,.1); }
       #endif
-      float sh=shadowAt(vP,n); vec3 c=light(vP,n,alb,ao,gl,uRimK,sh); c+=pow(vC.rgb,vec3(2.2))*em*uGlow*3.2;
+      float rk=uRimK;
       #ifdef CROWD
-      float vein=smoothstep(.62,.7,texture2D(uNoise,uv*1.1+.37).b<.13?1.:0.); c+=vec3(2.6,.13,.2)*vI.y*(vein*.9+.10+pow(1.-max(dot(n,normalize(uEye-vP)),0.),2.)*.9); c=mix(c,vec3(1.5,.62,.5),vI.x);
+      float gone=clamp(-vI.x,0.,1.); alb=mix(alb,alb*vec3(.34,.22,.22),gone); em*=1.-gone*step(dis,.001); rk*=1.-.85*gone; gl*=1.-.6*gone;
       #endif
-      c=mix(c,vec3(2.6,.5,.4),uFlash);
+      float sh=shadowAt(vP,n); vec3 c=light(vP,n,alb,ao,gl,rk,sh); c+=uEdge*pow(1.-max(dot(n,normalize(uEye-vP)),0.),2.4)*(.4+.6*clamp(n.y+.4,0.,1.)); c+=pow(vC.rgb,vec3(2.2))*em*uGlow*3.2;
+      #ifdef CROWD
+      float vein=smoothstep(.62,.7,texture2D(uNoise,uv*1.1+.37).b<.13?1.:0.); c+=vec3(2.6,.13,.2)*min(vI.y,1.1)*(vein*.62+.03+pow(1.-max(dot(n,normalize(uEye-vP)),0.),2.)*.5); float hit=max(vI.x,0.), fz=pow(1.-max(dot(n,normalize(uEye-vP)),0.),1.5); c+=vec3(1.7,.95,.75)*hit*(.10+fz*1.1); c+=vec3(3.4,1.75,.35)*vI.w*(fz*fz*.9+em*1.4+smoothstep(.62,1.,vC.r)*.35);
+      #endif
+      c+=vec3(2.2,.3,.25)*uFlash*pow(1.-max(dot(n,normalize(uEye-vP)),0.),1.3);
       if(uGhost>0.){ float f=pow(1.-max(dot(n,normalize(uEye-vP)),0.),1.6); gl_FragColor=vec4((vec3(1.9,.13,.2)*f+vec3(.16,.01,.02))*uGhost,uGhost*.25*f); return; }
       gl_FragColor=vec4(applyFog(c,vP),1.); }`;
   const m = new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: uni, defines: defs, side: o.side ?? THREE.FrontSide });
