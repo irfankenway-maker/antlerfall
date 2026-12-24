@@ -31,32 +31,30 @@ const past = (a, b, k) => { const r = new Float32Array(LEN); for (let i = 0; i <
 export const CLIP = { // the blades touch exactly when the blow counts, hold, overshoot, settle
   a1: { d: .34, f: keyed([[0, P(F)], [.27, A1a, 'out'], [.425, A1b, 'in'], [.5, A1b], [.68, A1o, 'out'], [1, A1b]]) }, a2: { d: .32, f: keyed([[0, A1b], [.27, A2a, 'out'], [.425, A2b, 'in'], [.5, A2b], [.68, A2o, 'out'], [1, A2b]]) }, a3: { d: .52, f: keyed([[0, A2b], [.26, A3a, 'out'], [.42, A3a], [.518, A3b, 'in'], [.6, A3b], [.74, A3o, 'out'], [1, A3b]]) },
   dash: { d: .24, f: keyed([[0, DA], [1, DA]]) }, spin: { d: .8, f: keyed([[0, SPa], [1, SPa]]) }, snare: { d: .5, f: keyed([[0, P(F)], [.36, SNa, 'out'], [.56, SNb, 'in'], [1, SNb]]) }, bloom: { d: .62, f: keyed([[0, P(F)], [.36, BLa, 'out'], [.54, BLb, 'in'], [1, BLb]]) },
-  hit: { d: .3, f: keyed([[0, HI], [1, P(F)]]) }, dead: { d: 1.3, f: keyed([[0, HI], [.4, DEa], [.55, DEa], [.9, DEb, 'in'], [1, DEb]]) },
+  wake: { d: 3.2, f: keyed([[0, DEb], [.22, DEb], [.5, DEa], [.68, DEa], [1, P(F)]]) }, hit: { d: .3, f: keyed([[0, HI], [1, P(F)]]) }, dead: { d: 1.3, f: keyed([[0, HI], [.4, DEa], [.55, DEa], [.9, DEb, 'in'], [1, DEb]]) },
 };
-function idle(t) { const s = S(t * 2.2); lerp(T, ID, ID, 0); T[OFF.hip + 1] += .012 * s; T[OFF.rc] += .025 * s; T[OFF.hL + 1] += .012 * s; T[OFF.hR + 1] += .014 * S(t * 2.2 + .5); T[OFF.rn + 1] += .12 * S(t * .7); return T; }
+function idle(t, base = ID) { const s = S(t * 2.2); lerp(T, base, base, 0); T[OFF.hip + 1] += .012 * s; T[OFF.rc] += .025 * s; T[OFF.hL + 1] += .012 * s; T[OFF.hR + 1] += .014 * S(t * 2.2 + .5); T[OFF.rn + 1] += .12 * S(t * .7); return T; }
 const ID = P(F);
 const RU = P({ hip: [0, -.1, .05], rh: [.3, 0, 0], rs: [.08, 0, 0], rc: [.06, 0, 0], rn: [-.34, 0, 0], hL: [.4, -.24, -.08], bL: [.5, -.12, -.9], eL: [0, -1, 0], hR: [-.4, -.24, -.08], bR: [-.5, -.12, -.9], eR: [0, -1, 0] });
-function run(ph, v, dir) { // feet travel along the real direction of movement, also sideways
-  lerp(T, RU, RU, 0); const s = S(ph * TAU), st = .56 * v; const foot = p => { p = ((p % 1) + 1) % 1; const du = .38; if (p < du) return [0, st * (1 - 2 * p / du), .05]; const w = (p - du) / (1 - du), e = w * w * (3 - 2 * w); return [.32 * S(w * Math.PI) * (1.15 - w * .5) * v, st * (-1 + 2 * e), 1.25 * S(w * Math.PI) * (1 - w)]; };
+function run(ph, v, dir, base = RU) { // feet travel along the real direction of movement, also sideways
+  lerp(T, base, base, 0); const s = S(ph * TAU), st = .56 * v; const foot = p => { p = ((p % 1) + 1) % 1; const du = .38; if (p < du) return [0, st * (1 - 2 * p / du), .05]; const w = (p - du) / (1 - du), e = w * w * (3 - 2 * w); return [.32 * S(w * Math.PI) * (1.15 - w * .5) * v, st * (-1 + 2 * e), 1.25 * S(w * Math.PI) * (1 - w)]; };
   const dx = S(dir), dz = C(dir), L = foot(ph), R = foot(ph + .5); T.set([.1 + L[1] * dx, L[0], .04 + L[1] * dz, L[2]], OFF.fL); T.set([-.1 + R[1] * dx, R[0], .04 + R[1] * dz, R[2]], OFF.fR);
   T[OFF.hip + 1] += .045 * C(ph * TAU * 2 + .4) * v; T[OFF.rh + 1] += -.16 * s * dz * v; T[OFF.rc + 1] += .3 * s * v; T[OFF.rn + 1] -= .14 * s * v; T[OFF.rh] = .3 * dz * v; T[OFF.rh + 2] = -.22 * dx * v; T[OFF.hL + 2] += -.16 * s * v; T[OFF.hR + 2] += .16 * s * v; T[OFF.hL + 1] += .05 * s; T[OFF.hR + 1] -= .05 * s; return T;
 }
-export class HeroBody {
-  constructor(scene, pack, ghost = false) {
-    this.rig = new Rig(pack.hero.bones); this.data = new Float32Array(this.rig.n * 12); this.tex = new THREE.DataTexture(this.data, this.rig.n * 3, 1, THREE.RGBAFormat, THREE.FloatType); this.ghost = ghost;
-    this.mat = material('bones', { detail: .55, dscale: 1.7, rim: 3, ghost }); this.mat.uniforms.uBones.value = this.tex; this.mat.uniforms.uEdge.value.setRGB(.36, .46, .46); this.mesh = new THREE.Mesh(pack.hero.geo, this.mat); this.bm = material('plain', { detail: .3, dscale: 1.4, rim: 1.2, ghost });
-    this.pack = pack; this.parts = ['hood0', 'coat0'].map(n => new THREE.Mesh(pack[n].geo, this.mat)); this.bm.uniforms.uEdge.value.setRGB(1.5, .5, .42); this.root = new THREE.Group(); this.root.scale.setScalar(1.08); this.root.add(this.mesh, ...this.parts); this.bl = ['L', 'R'].map(() => { const b = new THREE.Mesh(pack.blade0.geo, this.bm); b.matrixAutoUpdate = false; b.scale.setScalar(1); this.root.add(b); return b; }); for (const o of [this.mesh, ...this.parts, ...this.bl]) { o.frustumCulled = false; o.userData.cast = !ghost; if (ghost) o.renderOrder = 5; } scene.add(this.root);
-    this.cur = P(F); this.from = P(F); this.blend = 1; this.yaw = 0; this.ph = 0; this.tip = [new V(), new V()]; this.base = [new V(), new V()]; this.clip = null; this.ct = 0; this.sp = 0; if (!ghost) this.makeCloak(scene);
+export const clips = { P, keyed };
+export class Body { // a skeleton, its poses and its feet on the ground
+  constructor(scene, model, { ghost = false, rim = 3, idle: i = ID, run: r = RU, clips: c = CLIP, scale = 1.08 } = {}) {
+    this.rig = new Rig(model.bones); this.data = new Float32Array(this.rig.n * 12); this.tex = new THREE.DataTexture(this.data, this.rig.n * 3, 1, THREE.RGBAFormat, THREE.FloatType); this.ghost = ghost;
+    this.idle_ = i; this.run_ = r; this.clips = c; this.mat = material('bones', { detail: .55, dscale: 1.7, rim, ghost }); this.mat.uniforms.uBones.value = this.tex; this.mesh = new THREE.Mesh(model.geo, this.mat); this.mesh.frustumCulled = false; this.mesh.userData.cast = !ghost; if (ghost) this.mesh.renderOrder = 5; this.root = new THREE.Group(); this.root.scale.setScalar(scale); this.root.add(this.mesh); scene.add(this.root);
+    this.cur = Float32Array.from(i); this.from = Float32Array.from(i); this.blend = 1; this.yaw = 0; this.ph = 0; this.tip = [new V(), new V()]; this.base = [new V(), new V()]; this.clip = null; this.ct = 0; this.sp = 0; this.bl = [];
   }
-  wear(g) { const k = g.blades?.rar || 0; this.look = [g.hood?.rar || 0, g.coat?.rar || 0, k]; this.same(this); const c = [[1.5, .5, .42], [.5, 1.7, 1.5], [2.4, 1.5, .4], [3.2, .35, .5]][k], q = g.coat?.rar || 0; this.bm.uniforms.uEdge.value.setRGB(...c); this.cmat?.uniforms.uTint.value.setRGB(...[[1, 1, 1], [.42, 1.5, 1.35], [1.55, 1.75, .6], [1.45, .45, .5]][q]); }
-  same(o) { const [h, c, b] = o.look || [0, 0, 0], P = this.pack; this.parts[0].geometry = P['hood' + h].geo; this.parts[1].geometry = P['coat' + c].geo; for (const m of this.bl) m.geometry = P['blade' + b].geo; } // what he wears is what you see
-  play(name, dur, rate) { this.from.set(this.cur); this.blend = 0; this.br = rate || 16; this.clip = name; this.ct = 0; this.cd = dur || CLIP[name]?.d; }
+  play(name, dur, rate) { this.from.set(this.cur); this.blend = 0; this.br = rate || 16; this.clip = name; this.ct = 0; this.cd = dur || this.clips[name]?.d; }
   stop() { if (this.clip) { this.from.set(this.cur); this.blend = 0; this.br = 9; this.clip = null; } }
   set(pos, yaw) { this.root.position.copy(pos); this.root.rotation.y = yaw; this.yaw = yaw; }
   update(dt, t, speed, dir, spinYaw = 0) { // speed 0..1
     this.sp += (speed - this.sp) * Math.min(1, dt * 14); this.ph += dt * 2.15 * (.55 + .45 * this.sp) * (this.sp > .05 ? 1 : 0); this.dir ??= 0; let dd = ((dir - this.dir + Math.PI * 3) % TAU) - Math.PI; this.dir += dd * Math.min(1, dt * 12);
-    let p; if (this.clip) { this.ct += dt; p = CLIP[this.clip].f(Math.min(1, this.ct / this.cd)); if (this.sp > .1 && this.clip === 'spin') { T2.set(p); const r = run(this.ph, this.sp, this.dir - spinYaw); T2.set(r.subarray(OFF.fL), OFF.fL); p = T2; } if (this.clip !== 'dead' && this.ct > this.cd) this.stop(); }
-    if (!this.clip) { T2.set(idle(t)); p = this.sp > .02 ? lerp(T, T2, run(this.ph, this.sp, this.dir), Math.min(1, this.sp * 1.4)) : T2; }
+    let p; if (this.clip) { this.ct += dt; p = this.clips[this.clip].f(Math.min(1, this.ct / this.cd)); if (this.sp > .1 && this.clip === 'spin') { T2.set(p); const r = run(this.ph, this.sp, this.dir - spinYaw); T2.set(r.subarray(OFF.fL), OFF.fL); p = T2; } if (this.clip !== 'dead' && this.ct > this.cd) this.stop(); }
+    if (!this.clip) { T2.set(idle(t, this.idle_)); p = this.sp > .02 ? lerp(T, T2, run(this.ph, this.sp, this.dir, this.run_), Math.min(1, this.sp * 1.4)) : T2; }
     this.blend = Math.min(1, this.blend + dt * (this.br || 10)); const k = this.blend * this.blend * (3 - 2 * this.blend); lerp(this.cur, this.from, p, k); if (this.blend < 1 && !this.clip) { /* keep easing out of the last action */ }
     this.apply(spinYaw);
   }
@@ -70,6 +68,15 @@ export class HeroBody {
     ['L', 'R'].forEach((s, i) => { const fx = g('f' + s, 0), fz = g('f' + s, 2), gx = wy.x + fx * cs + fz * sn, gz = wy.z - fx * sn + fz * cs, gy = this.clip === 'dead' ? 0 : Math.max(-.2, Math.min(.2, groundY(gx, gz) - y0)); v.set(fx, .1 + g('f' + s, 1) + gy + .05 * Math.min(1, Math.max(0, g('f' + s, 3))), fz - .03); pole.set((i ? -1 : 1) * .15, .1, 1); R.ik('th' + s, 'sn' + s, 'ft' + s, v, pole); R.Q[R.i['ft' + s]].setFromEuler(new THREE.Euler(g('f' + s, 3), (i ? -1 : 1) * .15, 0)); });
     R.write(this.data); this.tex.needsUpdate = true; this.root.updateMatrixWorld(true); this.bl.forEach((b, i) => { this.tip[i].set(0, .95, .19).applyMatrix4(b.matrixWorld); this.base[i].set(0, .25, .02).applyMatrix4(b.matrixWorld); });
   }
+}
+export class HeroBody extends Body {
+  constructor(scene, pack, ghost = false) {
+    super(scene, pack.hero, { ghost }); this.mat.uniforms.uEdge.value.setRGB(.36, .46, .46); this.bm = material('plain', { detail: .3, dscale: 1.4, rim: 1.2, ghost });
+    this.pack = pack; this.parts = ['hood0', 'coat0'].map(n => new THREE.Mesh(pack[n].geo, this.mat)); this.bm.uniforms.uEdge.value.setRGB(1.5, .5, .42); this.root.add(...this.parts); this.bl = ['L', 'R'].map(() => { const b = new THREE.Mesh(pack.blade0.geo, this.bm); b.matrixAutoUpdate = false; b.scale.setScalar(1); this.root.add(b); return b; }); for (const o of [...this.parts, ...this.bl]) { o.frustumCulled = false; o.userData.cast = !ghost; if (ghost) o.renderOrder = 5; }
+    if (!ghost) this.makeCloak(scene);
+  }
+  wear(g) { const k = g.blades?.rar || 0; this.look = [g.hood?.rar || 0, g.coat?.rar || 0, k]; this.same(this); const c = [[1.5, .5, .42], [.5, 1.7, 1.5], [2.4, 1.5, .4], [3.2, .35, .5]][k], q = g.coat?.rar || 0; this.bm.uniforms.uEdge.value.setRGB(...c); this.cmat?.uniforms.uTint.value.setRGB(...[[1, 1, 1], [.42, 1.5, 1.35], [1.55, 1.75, .6], [1.45, .45, .5]][q]); }
+  same(o) { const [h, c, b] = o.look || [0, 0, 0], P = this.pack; this.parts[0].geometry = P['hood' + h].geo; this.parts[1].geometry = P['coat' + c].geo; for (const m of this.bl) m.geometry = P['blade' + b].geo; } // what he wears is what you see
   makeCloak(scene) {
     const W = this.cw = 11, H = this.ch = 12, n = W * H; this.cp = Array.from({ length: n }, () => new V()); this.co = Array.from({ length: n }, () => new V()); const g = this.cg = new THREE.BufferGeometry(), idx = [], uv = [], col = new Float32Array(n * 4), ax = new Float32Array(n * 4); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { uv.push(i / (W - 1), j / (H - 1)); const s = j / (H - 1), f = .82 + .18 * C(i * 2.1); col.set([.42 * f + .06 * s, .085 * f, .06 * f, 1 - .25 * (i % 2)], (j * W + i) * 4); ax.set([0, .12, 0, 0], (j * W + i) * 4); if (i < W - 1 && j < H - 1) { const a = j * W + i; idx.push(a, a + W, a + 1, a + 1, a + W, a + W + 1); } }
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aCol', new THREE.BufferAttribute(col.map(v => Math.pow(v, .72)), 4)); g.setAttribute('aX', new THREE.BufferAttribute(ax, 4)); g.setIndex(idx);
@@ -78,10 +85,11 @@ export class HeroBody {
   }
   cloth(dt, vel) {
     const { cw: W, ch: H, cp: p, co: o, rig: R } = this, L = 1.16, dy = L / (H - 1), mw = this.root.matrixWorld, ch = R.i.chest, v = new V(), t = U.uTime.value, anchor = i => { const u = i / (W - 1) * 2 - 1, an = u * 1.95; v.set(S(an) * .185, .185 - .035 * Math.abs(u) - (Math.abs(u) > .8 ? .03 : 0), -C(an) * .125 - .02).applyQuaternion(R.Q[ch]).add(R.P[ch]).applyMatrix4(mw); return v; };
-    if (!this.cinit || p[0].distanceTo(anchor(0)) > 6) { for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { anchor(i); const k = j * W + i; p[k].copy(v); p[k].y -= j * dy; o[k].copy(p[k]); } this.cinit = true; }
+    if (!this.cinit || p[0].distanceTo(anchor(0)) > 6) { const dn = R.P[R.i.hips].clone().sub(R.P[ch]).applyQuaternion(this.root.quaternion).normalize(); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { anchor(i); const k = j * W + i; p[k].copy(v); p[k].addScaledVector(dn, j * dy); o[k].copy(p[k]); } this.cinit = true; }
     const steps = Math.min(3, Math.max(1, Math.round(dt * 60))), h = Math.min(dt, .05) / steps; const caps = [['hips', 'chest', .17], ['thL', 'snL', .115], ['thR', 'snR', .115], ['snL', 'ftL', .085], ['snR', 'ftR', .085], ['uaL', 'faL', .075], ['uaR', 'faR', .075]].map(([a, b, r]) => [R.P[R.i[a]].clone().applyMatrix4(mw), R.P[R.i[b]].clone().applyMatrix4(mw), r]); const g0 = this.root.position.y; const d = new V(), ab = new V();
+    const bk = new V(0, .2, -1).applyQuaternion(R.Q[ch]).applyQuaternion(this.root.quaternion).multiplyScalar((this.lift || 0) * h * h);
     for (let s = 0; s < steps; s++) {
-      for (let k = W; k < p.length; k++) { const j = (k / W) | 0, i = k % W; v.copy(p[k]); const gust = S(t * 1.9 + i * .5 + p[k].x) * .8 + S(t * 4.3 + j * .6) * .5; p[k].x += (p[k].x - o[k].x) * .965 + (gust * 1.3 + .7) * h * h * 1.5; p[k].y += (p[k].y - o[k].y) * .965 - 11 * h * h; p[k].z += (p[k].z - o[k].z) * .965 + gust * .9 * h * h; o[k].copy(v); }
+      for (let k = W; k < p.length; k++) { const j = (k / W) | 0, i = k % W; v.copy(p[k]); const gust = S(t * 1.9 + i * .5 + p[k].x) * .8 + S(t * 4.3 + j * .6) * .5; p[k].x += (p[k].x - o[k].x) * .965 + (gust * 1.3 + .7) * h * h * 1.5; p[k].y += (p[k].y - o[k].y) * .965 - 11 * h * h; p[k].z += (p[k].z - o[k].z) * .965 + gust * .9 * h * h; if (this.lift) p[k].add(bk); o[k].copy(v); }
       for (let i = 0; i < W; i++) { anchor(i); p[i].copy(v); o[i].copy(v); }
       for (let it = 0; it < 5; it++) {
         for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * W + i; if (j) { const q = p[k - W]; d.copy(p[k]).sub(q); const l = d.length() || 1e-5, e = (l - dy) / l; if (j === 1) p[k].addScaledVector(d, -e); else { p[k].addScaledVector(d, -e * .5); q.addScaledVector(d, e * .5); } } if (i && j) { const q = p[k - 1], w = .062 + .034 * j / H * 1.2; d.copy(p[k]).sub(q); const l = d.length() || 1e-5; let e = (l - w) / l; if (l < w) e *= .25; p[k].addScaledVector(d, -e * .5); q.addScaledVector(d, e * .5); } }

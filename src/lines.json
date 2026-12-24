@@ -1,0 +1,536 @@
+{
+"o1": [
+"wood",
+"Get up, hunter. You have been dead long enough.",
+4.42
+],
+"o2": [
+"wood",
+"Your king wears my antlers, and he will not lie down.",
+5.43
+],
+"o4": [
+"wood",
+"Past the gate. Past everyone you ever hunted with.",
+5.51
+],
+"o3": [
+"wystan",
+"Where is he?",
+1.11
+],
+"a1": [
+"wystan",
+"I knew these wolves by name.",
+1.98
+],
+"a4": [
+"wystan",
+"Wystan.",
+0.88
+],
+"a9": [
+"wystan",
+"He'll receive me.",
+1.24
+],
+"a11": [
+"wystan",
+"I know.",
+0.91
+],
+"a2": [
+"maud",
+"Mind your head, thorn boy!",
+1.64
+],
+"a3": [
+"maud",
+"Maud. Last Bellwarden of Lanternrest. That's my bell. It's cracked, and so am I.",
+4.26
+],
+"a5": [
+"maud",
+"A talker. Lovely.",
+1.31
+],
+"a6": [
+"maud",
+"My gran sold eels in this market. Now the eels have the stall.",
+3.78
+],
+"a7": [
+"maud",
+"Hear that? No birds. No frogs. Nothing sings this close to the gate.",
+3.96
+],
+"a8": [
+"herald",
+"The King receives no one.",
+2.36
+],
+"a10": [
+"herald",
+"He gave us. Gladly.",
+2.09
+],
+"b1": [
+"maud",
+"Deeper. It's always deeper. Nobody ever drowned upwards.",
+3.31
+],
+"b4": [
+"maud",
+"He sold you? Your own king?",
+1.65
+],
+"b8": [
+"maud",
+"He's sinking. That's not dying, that's leaving!",
+2.29
+],
+"b2": [
+"wood",
+"Forty hunters, for one dry winter. I thought it a fair price.",
+6.95
+],
+"b3": [
+"wystan",
+"He never asked us.",
+1.49
+],
+"b5": [
+"wystan",
+"Forty of us.",
+1.22
+],
+"b7": [
+"wystan",
+"Not deep enough.",
+1.3
+],
+"b6": [
+"king",
+"Huntsman. I buried you.",
+2.47
+],
+"b9": [
+"king",
+"You cannot kill a promise.",
+2.7
+],
+"c1": [
+"maud",
+"He went under the roots. So we go under the roots. I will bring the bell.",
+3.51
+],
+"c3": [
+"maud",
+"Did the trees just say sea?",
+1.52
+],
+"c2": [
+"wood",
+"Each time he falls, I hold a little less of the sea. Do not stop now.",
+7.49
+],
+"c4": [
+"herald",
+"Every time you strike him, the water climbs. Look behind you, huntsman.",
+4.13
+],
+"c6": [
+"herald",
+"Ask the wood what it wants, when he is gone.",
+2.86
+],
+"c5": [
+"wystan",
+"I don't look behind.",
+1.39
+],
+"d1": [
+"wystan",
+"The wood wants him dead.",
+1.88
+],
+"d3": [
+"wystan",
+"That's what worries me.",
+1.57
+],
+"d6": [
+"wystan",
+"A grudge.",
+1.06
+],
+"d2": [
+"maud",
+"So do we!",
+0.97
+],
+"d4": [
+"maud",
+"My gran rang this bell every dusk. It keeps them in their beds, she said. I always thought she meant us.",
+5.39
+],
+"d5": [
+"king",
+"I held the sea on my back for a hundred years. What have you held?",
+4.96
+],
+"d7": [
+"king",
+"Then you hold the water, when I am gone.",
+3.68
+],
+"e1": [
+"maud",
+"If he dies, the sea comes in. If he lives, the wood eats us slowly. I hate this job.",
+4.88
+],
+"e3": [
+"maud",
+"Oh, it doesn't like the bell. It really does not like the bell!",
+3.2
+],
+"e2": [
+"wood",
+"That bell, warden. Leave it in the water.",
+4.09
+],
+"e4": [
+"herald",
+"I had a name once. Do you remember it?",
+2.41
+],
+"e6": [
+"herald",
+"Keep the bow.",
+1.65
+],
+"e5": [
+"wystan",
+"Edric. You owe me a bow.",
+1.87
+],
+"f1": [
+"maud",
+"When the water comes, I ring, and you cut. I ring until my arms fall off.",
+4.08
+],
+"f3": [
+"maud",
+"That is the most you have said all week.",
+1.98
+],
+"f9": [
+"maud",
+"Not while I'm ringing, it isn't!",
+1.73
+],
+"f2": [
+"wystan",
+"Don't stop. Whatever you hear.",
+2.28
+],
+"f7": [
+"wystan",
+"You could have asked.",
+1.23
+],
+"f5": [
+"wystan",
+"It never loved either of us.",
+2.13
+],
+"f4": [
+"king",
+"Come, then. Let us see which of us the forest loved.",
+4.03
+],
+"f6": [
+"king",
+"I gave them you, so the children could live.",
+3.45
+],
+"f8": [
+"wood",
+"The debt is void. The kingdom is mine.",
+4.25
+],
+"g1": [
+"wood",
+"I have older kings than him, little thorn.",
+4.13
+],
+"g4": [
+"wood",
+"You are still mine, hunter. I only lent you out.",
+5.32
+],
+"g7": [
+"wood",
+"Go further down. Something there still remembers the sun.",
+5.72
+],
+"g2": [
+"maud",
+"How many kings does one forest need?",
+2.13
+],
+"g5": [
+"maud",
+"Ignore it. It sulks.",
+1.48
+],
+"g8": [
+"maud",
+"The village sent soup. I ate it. Sorry.",
+2.21
+],
+"g3": [
+"wystan",
+"Let's count.",
+1.12
+],
+"g6": [
+"wystan",
+"Keep ringing.",
+1.08
+],
+"g9": [
+"king",
+"Again, huntsman. The debt dreams me back.",
+3.6
+],
+"g10": [
+"king",
+"One more winter.",
+2.08
+],
+"g11": [
+"herald",
+"Turn back. This is kindness.",
+2.18
+],
+"g12": [
+"herald",
+"At last.",
+1.35
+],
+"m_f1": [
+"maud",
+"Here they come!",
+1.09
+],
+"m_f2": [
+"maud",
+"Ring them in!",
+1.04
+],
+"m_f3": [
+"maud",
+"Dinner's early, dogs!",
+1.47
+],
+"m_f4": [
+"maud",
+"Stay behind me. Or in front. Just not under!",
+2.54
+],
+"m_b1": [
+"maud",
+"Ha! Look at them pop!",
+1.4
+],
+"m_b2": [
+"maud",
+"Remind me never to hug you.",
+1.57
+],
+"m_b3": [
+"maud",
+"Now that is gardening!",
+1.53
+],
+"m_l1": [
+"maud",
+"You are bleeding on my good boots. Drink something!",
+2.58
+],
+"m_l2": [
+"maud",
+"Red water, Wystan! Now!",
+1.61
+],
+"m_l3": [
+"maud",
+"Oi! Dead men do not get to die twice!",
+2.27
+],
+"m_d1": [
+"maud",
+"Just resting. Just a small rest.",
+1.96
+],
+"m_d2": [
+"maud",
+"Ow. Give me a moment.",
+1.44
+],
+"m_u1": [
+"maud",
+"Right. Where was I?",
+1.23
+],
+"m_u2": [
+"maud",
+"Up we get, old girl.",
+1.42
+],
+"m_e1": [
+"maud",
+"That one has a name. Never a good sign.",
+2.19
+],
+"m_e2": [
+"maud",
+"Big one! I call the left half!",
+1.72
+],
+"m_r1": [
+"maud",
+"Oh, that is a pretty one. Is it cursed? It looks cursed.",
+2.9
+],
+"m_r2": [
+"maud",
+"If you do not want it, I do.",
+1.7
+],
+"m_w1": [
+"maud",
+"A hundred years of rain, and not one decent roof.",
+2.66
+],
+"m_w2": [
+"maud",
+"You know what I miss? Chairs.",
+1.66
+],
+"m_w3": [
+"maud",
+"Do you hear humming? No? Then neither do I.",
+2.3
+],
+"m_w4": [
+"maud",
+"Lanternrest had a dance on nights like this. I was terrible at it.",
+3.69
+],
+"m_x1": [
+"maud",
+"Get up. Get up, you stubborn weed.",
+1.86
+],
+"m_x2": [
+"maud",
+"I leave you alone for one moment!",
+1.85
+],
+"w_e1": [
+"wystan",
+"Rest now.",
+1.09
+],
+"w_e2": [
+"wystan",
+"Go home.",
+1.03
+],
+"w_r1": [
+"wystan",
+"This will do.",
+1.21
+],
+"lanterntree1": [
+"ferryman",
+"I lit one for every soul I rowed across. I ran out of oil before I ran out of souls.",
+5.94
+],
+"lanterntree2": [
+"child",
+"Papa said to count the lanterns until he comes back. I am at nine thousand.",
+4.98
+],
+"skull1": [
+"hunter",
+"We never hunted the old stag. We only asked him the way. He always told us.",
+5.06
+],
+"skull2": [
+"midwife",
+"Oldhorn lay down here on the day the King put on his crown. The wood went quiet, the way a house does.",
+6.08
+],
+"statue1": [
+"mason",
+"The King said, carve me kneeling. I asked him, to whom? He looked at the trees.",
+4.57
+],
+"statue2": [
+"widow",
+"Forty wives lit forty candles. Nobody told us there was no need to wait up.",
+6.06
+],
+"stalls1": [
+"eelwife",
+"Fresh eel! Fresh eel! Why is there water in the street?",
+3.38
+],
+"stalls2": [
+"baker",
+"They paid me in wet coins that morning. I should have asked where they had been.",
+4.52
+],
+"stair1": [
+"guard",
+"My orders were to guard the stair. Nobody ordered the tower to stay.",
+5.17
+],
+"stair2": [
+"scribe",
+"I wrote the bargain down for him. Forty names. He signed before the first was dry.",
+5.65
+],
+"bell1": [
+"gran",
+"Ring at dusk, girl. Not for the hour. For the trees. They must hear where the village ends.",
+5.24
+],
+"bell2": [
+"priest",
+"We took the bells down to save the towers. That night, the forest walked in.",
+6.07
+],
+"_who": {
+"wystan": "Wystan",
+"maud": "Maud",
+"wood": "The Old Wood",
+"king": "The Drowned King",
+"herald": "The Old Herald",
+"ferryman": "A ferryman",
+"child": "A child",
+"hunter": "A hunter",
+"midwife": "A midwife",
+"mason": "A mason",
+"widow": "A widow",
+"eelwife": "An eel seller",
+"baker": "A baker",
+"guard": "A guard",
+"scribe": "A scribe",
+"gran": "A bell ringer",
+"priest": "A priest"
+}
+}
