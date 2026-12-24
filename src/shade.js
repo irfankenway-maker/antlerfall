@@ -7,6 +7,7 @@ export const U = {
   uFog: { value: new THREE.Color(.05, .115, .13) }, uFogHi: { value: new THREE.Color(.16, .3, .32) }, uEye: { value: new THREE.Vector3() }, uFocus: { value: new THREE.Vector3() },
   uLP: { value: Array.from({ length: MAXL }, () => new THREE.Vector4(0, -99, 0, 1)) }, uLC: { value: Array.from({ length: MAXL }, () => new THREE.Vector3()) },
   uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uNoise: { value: null }, uFogK: { value: 1 },
+  uWT: { value: new THREE.Color(1, 1, 1) }, uSnow: { value: 0 }, uWet: { value: 0 }, uLv: { value: 0 }, uFlashL: { value: 0 }, // water tint, snow, rain, water level, lightning
 };
 export function noiseTexture(S = 256) { // tiling: r = soft noise, g = fine noise, b = cells, a = streaks
   const lat = (n, s) => { let x = s; const a = new Float32Array(n * n); for (let i = 0; i < a.length; i++) { x = (x * 16807) % 2147483647; a[i] = x / 2147483647; } return a; };
@@ -24,7 +25,7 @@ export function noiseTexture(S = 256) { // tiling: r = soft noise, g = fine nois
 }
 export const LIGHT = /* glsl */`
 uniform vec3 uMoonDir,uMoon,uSky,uGnd,uRim,uFog,uFogHi,uEye,uFocus; uniform float uTime,uFogK; uniform vec4 uLP[${MAXL}]; uniform vec3 uLC[${MAXL}];
-uniform highp sampler2DShadow uShadow; uniform mat4 uShadowM; uniform sampler2D uNoise;
+uniform highp sampler2DShadow uShadow; uniform vec3 uWT; uniform float uSnow,uWet,uLv,uFlashL; uniform mat4 uShadowM; uniform sampler2D uNoise;
 float shadowAt(vec3 w, vec3 n){
   vec4 s = uShadowM*vec4(w+n*.05,1.); vec3 c=s.xyz*.5+.5; if(c.x<.01||c.y<.01||c.x>.99||c.y>.99||c.z>1.) return 1.;
   c.z-=.0012; float can=mix(.3,1.12,smoothstep(.36,.62,texture2D(uNoise,(w.xz-uMoonDir.xz/uMoonDir.y*w.y)*.027+vec2(uTime*.0006,.13)).r)); vec2 t=1./vec2(textureSize(uShadow,0));
@@ -41,9 +42,9 @@ vec3 applyFog(vec3 c, vec3 w){
   vec3 fc=mix(uFogHi,uFog,smoothstep(.0,.75,drift*.6+up*.5)); fc+=uMoon*m*.12;
   return mix(c,fc,clamp(f,0.,1.));
 }
-vec3 light(vec3 w, vec3 n, vec3 alb, float ao, float gloss, float rimK, float sh){
+vec3 light(vec3 w, vec3 n, vec3 alb, float ao, float gloss, float rimK, float sh){ sh=max(sh,uFlashL*.6);
   vec3 v=normalize(uEye-w); float nl=dot(n,uMoonDir); float wrap=clamp((nl+.18)/1.18,0.,1.);
-  vec3 c=alb*(mix(uGnd,uSky,n.y*.5+.5)*ao*2.1+uMoon*wrap*sh*mix(ao,1.,.55));
+  vec3 c=alb*((mix(uGnd,uSky,n.y*.5+.5)+uFlashL*vec3(.22,.28,.36))*ao*2.1+uMoon*wrap*sh*mix(ao,1.,.55));
   float pw=mix(9.,90.,gloss); vec3 h=normalize(uMoonDir+v); c+=uMoon*pow(max(dot(n,h),0.),pw)*gloss*gloss*sh*.9*step(0.,nl);
   for(int i=0;i<${MAXL};i++){ vec3 l=uLP[i].xyz-w; float d2=dot(l,l), r=uLP[i].w; if(d2>r*r) continue; float d=sqrt(d2); l/=d; float a=1.-d/r; a*=a; a/=(1.+d2*.09);
     float k=clamp(dot(n,l)*.75+.25,0.,1.); vec3 hh=normalize(l+v); c+=uLC[i]*a*(alb*k*mix(ao,1.,.4)+pow(max(dot(n,hh),0.),pw)*gloss*gloss*.6); }
@@ -82,7 +83,10 @@ export function material(kind, o = {}) {
       vec3 n=normalize(vN); vec3 alb=pow(vC.rgb,vec3(2.2))*uTint; float ao=vC.a, em=vX.x, gl=vX.y;
       vec3 an=abs(n); vec2 uv=an.y>max(an.x,an.z)?vO.xz:(an.x>an.z?vO.zy:vO.xy); vec4 t=texture2D(uNoise,uv*uDS); float dt=t.g*.6+t.a*.4;
       alb*=mix(1.,.45+1.15*dt,uDetail); n=normalize(n+(vec3(t.r,t.g,t.a)-.5)*uDetail*.55); gl=clamp(gl+(dt-.5)*.35*uDetail,0.,1.);
-      float wet=1.-smoothstep(.0,.35,vP.y); alb*=1.-.45*wet; gl=mix(gl,.6,wet*.5);
+      float wet=1.-smoothstep(.0,.35,vP.y-uLv); wet=max(wet,uWet*.6); alb*=1.-.45*wet; gl=mix(gl,.6,wet*.5);
+      #ifdef CUT
+      if(uSnow>0.) { float sn=uSnow*smoothstep(.42,.72,n.y+(t.r-.5)*.5)*(1.-em); alb=mix(alb,vec3(.30,.345,.40),sn); }
+      #endif
       #ifdef CROWD
       float dis=vI.z; if(dis>0.){ float e=texture2D(uNoise,vO.xy*.55+vO.z*.4).r*.75+.12; if(e<dis) discard; em=max(em,smoothstep(.06,.0,e-dis)); if(e-dis<.06) alb=vec3(1.,.12,.1); }
       #endif

@@ -116,3 +116,93 @@ def boar():
     m.cone((0, 1.05, -.96), (0, .92, -1.1), .04, .03, H3, 'tail1', .02); m.cone((0, .92, -1.1), (.03, .75, -1.12), .03, .012, H2, 'tail2', .02)
     m.disp = lambda P: .017 * noise(P * np.array([1, .8, .4], np.float32), 15) + .008 * noise(P, 34)
     return m
+
+def _tower(m, c, r, h, R, lit, seed, broken=False):
+    """a little castle tower, stone by stone; c = foot, R = lean"""
+    rng = np.random.default_rng(seed); c = np.array(c, np.float32); S1, S2 = '#7d8583', '#5b6466'
+    at = lambda x, y, z: tuple(c + R @ np.array([x, y, z], np.float32)); rows = int(h / .1)
+    m.cone(at(0, -.05, 0), at(0, h * .9, 0), r * .82, r * .78, '#2b3132', 'head', .01)
+    for k in range(rows):
+        for i in range(9):
+            a = (i + .5 * (k % 2)) / 9 * 6.283
+            if broken and k * .1 > h * (.62 + .3 * np.sin(a * 1 + seed)): continue
+            m.box(at(np.cos(a) * r, k * .1, np.sin(a) * r), (.055, .044, r * .32), S1 if rng.random() < .55 else S2, 'head', .006, R=R @ rot(0, -a, 0), r=.012)
+    if not broken:
+        for i in range(7): a = i / 7 * 6.283; m.box(at(np.cos(a) * r * 1.22, h + .06, np.sin(a) * r * 1.22), (.07, .1, .07), S1, 'head', .01, R=R @ rot(0, -a, 0), r=.015)
+        m.cone(at(0, h - .06, 0), at(0, h + .02, 0), r * 1.32, r * 1.32, S2, 'head', .01)
+        H = r * 3.1; m.cone(at(0, h + .06, 0), at(0, h + .06 + H, 0), r * 1.08, .012, '#27424b', 'head', .006); m.cone(at(0, h + .03, 0), at(0, h + .1, 0), r * 1.16, r * 1.04, '#8f6a33', 'head', .006, gloss=.8)
+        for i in range(8): a = i / 8 * 6.283; m.cone(at(np.cos(a) * r * 1.06, h + .1, np.sin(a) * r * 1.06), at(0, h + .04 + H, 0), .02, .008, '#5f8489', 'head', .004)
+        m.cone(at(0, h + H * .98, 0), at(0, h + H + .3, 0), .02, .006, '#d9a64a', 'head', .004, gloss=.9); m.ell(at(0, h + H + .08, 0), (.045, .045, .045), '#d9a64a', 'head', .004, gloss=.9)
+    for a, y in lit: m.ell(at(np.cos(a) * r * 1.12, h * y, np.sin(a) * r * 1.12), (.05, .085, .05), '#ffb24a', 'head', .006, em=1)
+
+def king():
+    """The Drowned Stag King: a stag the size of a hall, a sunken castle caught in his antlers."""
+    m = Model(.06); K1, K2, K3, WEED, PALE = '#36403f', '#232b2d', '#5f665a', '#4b7a4a', '#c9ccb4'
+    d = dict(hips=(0, 1.5, -.75), spine=(0, 1.52, -.2), chest=(0, 1.5, .4), neck=(0, 1.72, .75), head=(0, 2.2, 1.1), jaw=(0, 2.1, 1.16), tail1=(0, 1.6, -1.05), tail2=(0, 1.45, -1.2),
+             F=((.3, 1.35, .52), (.31, .78, .46), (.31, .2, .5)), B=((.26, 1.4, -.75), (.3, .85, -.55), (.29, .4, -.9)))
+    quad(m, d)
+    m.ell((0, 1.52, .42), (.46, .56, .56), K1, 'chest', .12); m.cone((0, 1.5, .1), (0, 1.52, -.4), .42, .32, K1, 'spine', .12); m.ell((0, 1.5, -.75), (.36, .4, .42), K1, 'root', .12)
+    m.ell((0, 1.9, .3), (.3, .26, .46), K2, 'chest', .1); m.cone((0, 1.72, .66), (0, 2.14, 1.0), .33, .2, K1, 'neck', .1)
+    # the drowned lights inside his ribs
+    lr(lambda sd, s: m.ell((.3 * s, 1.36, .12), (.17, .27, .34), '#0c1416', 'chest', .04, cut=True)); m.ell((0, 1.36, .1), (.2, .24, .32), '#37e0c8', 'chest', .02, em=.8)
+    for i, z in enumerate((.42, .28, .14, 0, -.14)): lr(lambda sd, s: m.tube([(.16 * s, 1.78, z), (.42 * s, 1.56, z - .02), (.41 * s, 1.24, z + .02), (.2 * s, 1.04, z + .06)], [.03, .042, .036, .018], PALE, 'chest' if z > .05 else 'spine', .012, gloss=.55))
+    # weed and chains hanging from neck, chest and flanks
+    for i in range(15):
+        a = i / 14 * 2 - 1; L = .55 + .35 * (1 - abs(a)) + .12 * (i % 3); m.tube([(a * .24, 1.86 + .1 * abs(a), .86 - .2 * abs(a)), (a * .3, 1.86 - L * .55, 1.0 - .22 * abs(a)), (a * .26 + .04 * np.sin(i * 7), 1.86 - L * 1.25, .92 - .1 * abs(a))], [.05, .034, .007], WEED if i % 2 else K2, 'neck', .03, wind=.7)
+    for i in range(12):
+        z = .5 - i * .1; s = 1 if i % 2 else -1; b = 'chest' if z > .1 else 'spine' if z > -.4 else 'root'; m.tube([(.2 * s, 1.93 - .012 * i, z), (.44 * s, 1.62, z - .02), (.46 * s, 1.1 - .1 * (i % 3), z - .05)], [.05, .032, .007], WEED if i % 3 else K3, b, .03, wind=.6)
+    m.ell((0, 2.24, 1.1), (.18, .18, .22), K2, 'head', .05); m.cone((0, 2.27, 1.16), (0, 2.0, 1.66), .135, .08, PALE, 'head', .03, gloss=.5); m.ell((0, 2.34, 1.14), (.15, .09, .18), PALE, 'head', .03, gloss=.5)
+    m.cone((0, 2.08, 1.16), (0, 1.9, 1.54), .07, .04, K2, 'jaw', .02)
+    # an iron crown sunk into the skull
+    for i in range(9): a = i / 9 * 6.283; m.cone((np.cos(a) * .17, 2.41, 1.08 + np.sin(a) * .17), (np.cos(a) * .2, 2.6 + .05 * (i % 2), 1.08 + np.sin(a) * .2), .032, .008, '#c79a45', 'head', .008, gloss=.9)
+    m.tube([(np.cos(a) * .175, 2.41, 1.08 + np.sin(a) * .175) for a in np.linspace(0, 6.283, 13)], [.034] * 13, '#a87c34', 'head', .008, gloss=.9)
+    lr(lambda sd, s: (m.ell((.105 * s, 2.27, 1.32), (.052, .046, .058), '#04100f', 'head', .012, cut=True), m.ell((.088 * s, 2.265, 1.29), (.058, .052, .058), '#5affe0', 'head', .005, em=1), m.cone((.14 * s, 2.3, 1.02), (.38 * s, 2.3, .88), .055, .012, K1, 'head', .02)))
+    def antler(sd, s):
+        B = lambda x, y, z: (x * s, y, z)
+        m.tube([B(.1, 2.42, 1.05), B(.38, 2.66, .9), B(.8, 2.8, .84), B(1.16, 3.14, .92), B(1.34, 3.66, 1.12), B(1.26, 4.1, 1.3)], [.1, .095, .085, .07, .045, .008], K3, 'head', .03)
+        for a, b, r in [((.38, 2.66, .9), (.44, 2.76, 1.5), .06), ((.44, 2.76, 1.5), (.38, 3.02, 1.74), .036), ((.62, 2.74, .86), (.55, 3.3, .62), .056), ((.8, 2.8, .84), (1.08, 2.84, 1.44), .055), ((1.0, 2.97, .87), (1.52, 3.08, .74), .052), ((1.52, 3.08, .74), (1.72, 3.42, .82), .034), ((1.2, 3.24, .95), (.9, 3.72, .82), .046), ((1.29, 3.5, 1.05), (1.66, 3.84, 1.0), .036)]: m.cone(B(*a), B(*b), r, r * .4 if r > .05 else .008, '#8b8a70', 'head', .02)
+        for i in range(6): t = i / 5; x, y = .4 + .8 * t, 2.62 + .5 * t; m.tube([B(x, y, .88), B(x + .03, y - .3, .9), B(x, y - .55 - .12 * (i % 3), .86)], [.028, .02, .005], WEED, 'head', .02, wind=.9)
+    lr(antler)
+    _tower(m, (.86, 2.86, .86), .19, 1.02, rot(-.1, 0, -.14), [(1.5, .3), (1.1, .62), (2.2, .75), (.3, .5)], 3); _tower(m, (-.94, 2.9, .84), .22, .74, rot(-.06, 0, .24), [(1.6, .34), (2.3, .5)], 5, True); _tower(m, (.42, 2.7, .84), .12, .56, rot(.05, 0, .1), [(1.5, .55)], 7); _tower(m, (-.46, 2.7, .8), .13, .86, rot(0, 0, .02), [(1.4, .7), (1.8, .4)], 9)
+    for i in range(7): x = -.8 + i * .1; m.box((x, 2.94 + .05 * np.sin(i * 3), .98), (.05, .1 + .03 * (i % 2), .04), '#69716f', 'head', .01, r=.012) # a stretch of wall
+    # a drowned bell on a chain below the left antler
+    m.tube([(1.44, 3.06, .76), (1.45, 2.8, .78), (1.44, 2.62, .78)], [.016, .016, .016], '#8a7440', 'head', .006, gloss=.8); m.cone((1.44, 2.6, .78), (1.44, 2.4, .78), .05, .12, '#a2782f', 'head', .02, gloss=.95); m.cone((1.44, 2.4, .78), (1.44, 2.36, .78), .125, .15, '#a2782f', 'head', .01, gloss=.95)
+    rng = np.random.default_rng(3)
+    for i in range(30): # broken masonry and shells grown into the back
+        z = .74 - i * .056; a = rng.uniform(-1.05, 1.05); r = .52 if z > 0 else .44
+        m.box((np.sin(a) * r * .82, 1.53 + np.cos(a) * r, z), (.12, .05, .13), ('#69716f', '#7f8a84', K3, WEED)[i % 4], 'chest' if z > .1 else 'spine' if z > -.5 else 'root', .02, R=rot(.3, 0, 0) @ rot(0, 0, -a), r=.02)
+    def legs(sd, s):
+        m.cone((.24 * s, 1.42, .48), (.31 * s, .78, .46), .23, .1, K1, 'F' + sd + '1', .08); m.cone((.31 * s, .78, .46), (.31 * s, .2, .5), .09, .062, K2, 'F' + sd + '2', .04); m.cone((.31 * s, .2, .5), (.31 * s, .05, .57), .075, .11, PALE, 'F' + sd + '3', .02)
+        m.cone((.2 * s, 1.45, -.75), (.3 * s, .87, -.55), .28, .13, K1, 'B' + sd + '1', .08); m.cone((.3 * s, .85, -.55), (.29 * s, .4, -.9), .11, .066, K2, 'B' + sd + '2', .04); m.tube([(.29 * s, .4, -.9), (.29 * s, .16, -.84), (.29 * s, .05, -.77)], [.062, .066, .105], PALE, 'B' + sd + '3', .02)
+        for i in range(4): a = i * 1.6; m.tube([(.31 * s + .1 * np.cos(a), .9, .46 + .1 * np.sin(a)), (.31 * s + .11 * np.cos(a), .5, .48 + .1 * np.sin(a))], [.03, .006], WEED, 'F' + sd + '2', .02, wind=.4)
+    lr(legs)
+    m.cone((0, 1.6, -1.02), (0, 1.45, -1.2), .1, .07, K1, 'tail1', .04); m.cone((0, 1.45, -1.2), (0, .95, -1.28), .075, .01, WEED, 'tail2', .03, wind=.8)
+    m.disp = lambda P: (P[:, 1] < 2.5) * (.028 * np.abs(noise(P * np.array([1.4, .5, .6], np.float32), 11)) + .011 * noise(P, 26) - .012)
+    def paint(v, n, c, e, g, ao):
+        mo = np.clip((n[:, 1] - .4 + .7 * fbm(v, 3.2)) * 2.2, 0, 1)[:, None] * (g < .35)[:, None] * (e < .1)[:, None] * .6; c = c * (1 - mo) + np.array(hexc('#4c7355')) * mo
+        return c * (.82 + .3 * noise(v, 13)[:, None]), e, np.clip(g + .12, 0, 1)
+    m.paint = paint
+    return m
+
+def quill():
+    """Quillback: a low, badger-shouldered beast with a fan of long bone quills. It keeps away and shoots them."""
+    m = Model(.05); Q1, Q2, Q3 = '#3c4238', '#262b26', '#5a5a44'
+    d = dict(hips=(0, .62, -.42), spine=(0, .68, -.1), chest=(0, .66, .22), neck=(0, .66, .46), head=(0, .66, .68), jaw=(0, .57, .74), tail1=(0, .66, -.68), tail2=(0, .56, -.86),
+             F=((.2, .54, .3), (.22, .3, .28), (.22, .09, .3)), B=((.2, .54, -.42), (.22, .32, -.34), (.21, .14, -.48)))
+    quad(m, d)
+    m.ell((0, .68, .2), (.31, .31, .34), Q1, 'chest', .1); m.ell((0, .7, -.1), (.32, .3, .36), Q1, 'spine', .1); m.ell((0, .63, -.42), (.27, .28, .3), Q1, 'root', .1)
+    m.cone((0, .7, .4), (0, .66, .62), .23, .16, Q2, 'neck', .08); m.ell((0, .69, .7), (.14, .13, .16), Q2, 'head', .05); m.cone((0, .69, .76), (0, .57, 1.08), .1, .045, BONE, 'head', .03, gloss=.5); m.ell((0, .74, .72), (.115, .07, .13), BONE, 'head', .03, gloss=.5)
+    m.cone((0, .57, .76), (0, .5, .98), .06, .03, Q2, 'jaw', .02)
+    lr(lambda sd, s: (m.ell((.066 * s, .71, .86), (.036, .034, .04), '#0c0a14', 'head', .01, cut=True), m.ell((.056 * s, .706, .84), (.042, .04, .042), '#c07bff', 'head', .005, em=1), m.tube([(.07 * s, .8, .66), (.16 * s, .92, .58), (.17 * s, 1.06, .62)], [.028, .02, .005], BONE2, 'head', .012)))
+    rng = np.random.default_rng(21)
+    for i in range(46): # the quills, longest over the shoulders, with a lit tip
+        z = .32 - (i % 12) * .072; a = rng.uniform(-1.15, 1.15); L = (.62 - .32 * abs(z - .08)) * rng.uniform(.8, 1.15); b = 'chest' if z > .05 else 'spine' if z > -.28 else 'root'; o = np.array([np.sin(a) * .27, .7 + np.cos(a) * .25, z]); dr = np.array([np.sin(a) * .85, np.cos(a) * .95, -.62]); dr /= np.linalg.norm(dr); e = o + dr * L
+        m.cone(tuple(o), tuple(e), .026, .009, BONE if i % 3 else '#8d7a55', b, .012, gloss=.55, wind=.12); m.cone(tuple(o + dr * L * .8), tuple(e + dr * .05), .02, .003, '#b56bff', b, .006, em=.8)
+    def legs(sd, s):
+        m.cone((.17 * s, .58, .3), (.22 * s, .3, .28), .13, .075, Q1, 'F' + sd + '1', .06); m.cone((.22 * s, .3, .28), (.22 * s, .09, .3), .07, .05, Q2, 'F' + sd + '2', .03); m.cone((.22 * s, .07, .3), (.22 * s, .045, .42), .058, .05, Q3, 'F' + sd + '3', .03)
+        m.cone((.15 * s, .58, -.42), (.22 * s, .32, -.34), .16, .085, Q1, 'B' + sd + '1', .06); m.cone((.22 * s, .32, -.34), (.21 * s, .14, -.48), .07, .045, Q2, 'B' + sd + '2', .03); m.cone((.21 * s, .1, -.46), (.21 * s, .045, -.34), .05, .05, Q3, 'B' + sd + '3', .03)
+        for x in (-.03, 0, .03): m.cone((.22 * s + x, .045, .44), (.22 * s + x * 1.3, .015, .54), .016, .003, BONE, 'F' + sd + '3', .006)
+    lr(legs)
+    m.cone((0, .64, -.66), (0, .56, -.86), .1, .07, Q1, 'tail1', .04); m.cone((0, .56, -.86), (0, .42, -1.12), .07, .012, Q2, 'tail2', .03, wind=.5)
+    m.disp = lambda P: .013 * noise(P * np.array([1, 1, .4], np.float32), 18) + .006 * noise(P, 36)
+    return m

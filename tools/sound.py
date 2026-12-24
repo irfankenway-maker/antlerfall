@@ -75,9 +75,15 @@ S['glint'] = verb(mix(thump(1.8, 90, 30, .12, .6) * 1.2, *[at(.42 * bell(f, 2.6,
 S['drink'] = mix(*[at(np.sin(2 * np.pi * np.cumsum(260 + 60 * j + 900 * T(.09)) / SR) * np.hanning(len(T(.09))) * .8, .02 + j * .13) for j in range(3)], .35 * at(bell(523, 1, .4), .4), .5 * water(.5, .5, 31))
 S['chest'] = sat(verb(mix(creak(.7, 38, 8) * 1.1, at(thump(.5, 120, 45, .04, .16) * 1.6, .6), at(crack(.1, 500, 3000, .02), .6), *[at(.3 * bell(f, 1.6, .5), .66 + i * .06) for i, f in enumerate((392, 587.3, 784, 1174.7))]), 1.6, .35), 1.3)
 S['horn'] = verb(mix(.5 * horn(2.0, 110), .4 * horn(2.0, 164.8), .3 * at(horn(1.6, 220), .35)), 2.6, .55)
+# 0.3.0: weather and the King
+S['thunder'] = verb(sat(mix(lp(nz(3.2), 130) * env(T(3.2), .05, .9) * 9, bp(nz(2.4), 200, 1600) * env(T(2.4), .01, .16) * .9, *[at(lp(nz(.7), 200) * env(T(.7), .03, .16) * 6, s) for s in (.3, .75, 1.2)]), 1.4), 2.6, .5)
+S['toll'] = verb(mix(.6 * metal(3.6, [98, 196.8, 235, 293, 392, 523], 1.7), .12 * metal(1.4, [1174, 1568, 2350], .3), thump(.5, 140, 60, .03, .1)), 3, .5)
+S['quill'] = mix(whoosh(.22, 1200, 5200, .3, .9), *[at(crack(.03, 1600, 7000, .005) * .7, i * .03) for i in range(3)])
+S['wave'] = mix(movebp(nz(2.4), 300 + 1500 * np.sin(np.pi * T(2.4) / 2.4) ** 2) * np.sin(np.pi * T(2.4) / 2.4) ** 1.5 * 1.2, lp(nz(2.4), 220) * np.sin(np.pi * T(2.4) / 2.4) ** 2 * 4, water(1.6, .6, 40))
+S['grow'] = mix(creak(.5, 120, 9) * .8, .4 * at(bell(523, .9, .3), .12), .3 * at(bell(784, .9, .3), .2)); S['wither'] = mix(creak(.4, 70, 12) * .7, thump(.2, 200, 90, .03, .05) * .5)
 def loud(x): # how loud on a phone speaker: nothing under 450 Hz counts
     y = hp(x, 450, 4); w = int(.05 * SR); e = np.sqrt(np.convolve(y ** 2, np.ones(w) / w, 'same').max()); return 20 * np.log10(e + 1e-9)
-TG = dict(gore=-17, crit=-13, level=-15, pick=-24, drop=-22, glint=-14, drink=-20, chest=-17, foot=-30, wade=-28, splash=-23, thud=-25, swing=-22, click=-24, fizzle=-26, heal=-20, bloom=-12, slam=-13, crunch=-11.5, roar=-13, hit=-18, horn=-18, win=-17, rare=-18, take=-17, roots=-15, rot=-15)
+TG = dict(thunder=-15, toll=-17, quill=-21, wave=-15, grow=-20, wither=-23, gore=-17, crit=-13, level=-15, pick=-24, drop=-22, glint=-14, drink=-20, chest=-17, foot=-30, wade=-28, splash=-23, thud=-25, swing=-22, click=-24, fizzle=-26, heal=-20, bloom=-12, slam=-13, crunch=-11.5, roar=-13, hit=-18, horn=-18, win=-17, rare=-18, take=-17, roots=-15, rot=-15)
 spr = []; idx = {}; pos = 0
 for n, x in S.items():
     x = np.asarray(x, float); f = int(.004 * SR); x[-f * 3:] *= np.linspace(1, 0, f * 3); x = hp(x, 28); b = n.rstrip('0123456789'); g = 10 ** ((TG.get(b, -19) - loud(x)) / 20); x = x * g; pk = np.abs(x).max(); x = np.tanh(x * 1.0) if pk > .9 else x

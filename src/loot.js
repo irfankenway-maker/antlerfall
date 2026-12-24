@@ -1,3 +1,4 @@
+import { NODES, own, growAll } from './tree.js';
 // Gear: what drops, what it does, and what it is worth to the hunter who wears it.
 export const SLOTS = { blades: 'Twin blades', hood: 'Hood', coat: 'Coat', grips: 'Grips', boots: 'Boots', charm: 'Charm' };
 export const RARITY = [{ name: 'Plain', c: '#d6ccb4', l: [.8, .75, .6] }, { name: 'Fine', c: '#74d6c4', l: [.25, 1.5, 1.3] }, { name: 'Rare', c: '#f2b84e', l: [2.2, 1.25, .25] }, { name: 'Relic', c: '#ff5668', l: [3.2, .28, .45] }];
@@ -23,10 +24,11 @@ export function forge(lv, rar, o = {}) {
   const pool = [...FITS[slot]], grow = 1 + Math.min(1.2, lv * .025); for (let n = [0, 1, 3, 3][rar]; n > 0; n--) { const k = pool.splice(Math.floor(R() * pool.length), 1)[0], [a, b] = AFFIX[k]; let v = lerp(a, b, R()) * grow; if (k === 'life' || k === 'arm') v = lerp(a, b, R()) * (.5 + lv * .16); it.af[k] = Math.max(1, Math.round(v)); }
   const base = pick(BASE[slot]); it.name = tw ? TWISTS[tw].name : rar === 0 ? base : rar === 1 ? `${pick(FIRST)} ${base}` : `${base} ${pick(LAST)}`; if (tw) it.tw = tw; return it;
 }
-export const newChar = () => { const g = {}; for (const s of ['blades', 'coat']) { g[s] = forge(1, 0, { slot: s }); g[s].fresh = 0; } g.blades.w = 10; return { lv: 1, xp: 0, gear: g, bag: [], deep: 1, best: 1, kills: 0, relics: [] }; };
+export const newChar = free => { const g = {}; for (const s of ['blades', 'coat']) { g[s] = forge(1, 0, { slot: s }); g[s].fresh = 0; } g.blades.w = 10; const c = { lv: 1, xp: 0, gear: g, bag: [], deep: 1, best: 1, kills: 0, relics: [], trees: [{}, {}, {}], tree: 0 }; if (free) growAll(c); return c; };
 export const need = lv => 46 + 13 * Math.min(lv, 14);
 export function stats(c, free) { // everything the fight needs to know about the hunter
-  const s = { w: 8, dmg: 0, crit: 8, cdm: 65, as: 0, life: 100 + 9 * (c.lv - 1), arm: 0, sap: 0, cdr: 0, ms: 0, bloom: 0, lok: 0, luck: 0, tw: new Set(free ? Object.keys(TWISTS) : []) };
+  const s = { w: 8, dmg: 0, crit: 8, cdm: 65, as: 0, life: 100 + 9 * (c.lv - 1), arm: 0, sap: 0, cdr: 0, ms: 0, bloom: 0, lok: 0, luck: 0, cut: 0, third: 0, stepcd: 0, step: 0, bloomcd: 0, bloomsap: 0, turn: 0, turncost: 0, wide: 0, snare: 0, hold: 0, spread: 0, tw: new Set(free ? Object.keys(TWISTS) : []) };
+  const T = own(c); for (const id in T) { const n = NODES[id]; if (!n) continue; if (n.add) { const a = n.add(T[id]); for (const k in a) s[k] += a[k]; } else s.tw.add(id); }
   for (const it of Object.values(c.gear)) { if (!it) continue; if (it.w) s.w = it.w; s.arm += it.a || 0; s.life += it.v || 0; for (const k in it.af) s[k] += it.af[k]; if (it.tw) s.tw.add(it.tw); } s.crit = Math.min(60, s.crit); s.cdr = Math.min(50, s.cdr); s.as = Math.min(80, s.as); s.ms = Math.min(35, s.ms);
   s.hit = s.w / 10 * Math.pow(1.05, c.lv - 1) * (1 + s.dmg / 100); s.soak = s.arm / (s.arm + 62 + 13 * c.lv); s.power = s.hit * (1 + s.crit / 100 * s.cdm / 100) * (1 + s.as / 100); s.tough = s.life / (1 - s.soak); return s;
 }
