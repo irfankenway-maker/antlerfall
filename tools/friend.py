@@ -2,10 +2,10 @@
 import numpy as np
 from sdf import Model, noise, fbm, rot
 from hero import skeleton, lr
-OC, OC2, IR, IR2, BZ, BZ2, FU, FU2, HA, SK, LE, WX = '#8c6630', '#58412a', '#5d6462', '#3c4341', '#b9883c', '#7a5a2a', '#6a5a48', '#8f7c62', '#a8451a', '#d3a184', '#3f2a1b', '#ffc268'
+OC, OC2, IR, IR2, BZ, BZ2, FU, FU2, HA, SK, LE, WX = '#6f5636', '#46382a', '#5d6462', '#3c4341', '#b9883c', '#7a5a2a', '#6a5a48', '#8f7c62', '#a8451a', '#d3a184', '#3f2a1b', '#ffc268'
 
 def maud():
-    m = Model(.02); skeleton(m)
+    m = Model(.02); skeleton(m); m.soft = .0035
     # a barrel of a body under a wadded coat
     m.ell((0, 1.36, .0), (.245, .19, .175), OC2, 'chest', .06); m.cone((0, 1.25, .005), (0, 1.1, .01), .2, .2, OC2, 'spine', .07); m.ell((0, 1.0, 0), (.215, .13, .175), LE, 'hips', .06)
     m.ell((0, 1.34, .07), (.168, .2, .088), OC, 'chest', .02, gloss=.25)
@@ -38,20 +38,20 @@ def maud():
     lr(leg)
     m.disp = lambda P: .004 * noise(P, 26) + .003 * noise(P * np.array([1, .25, 1], np.float32), 45); m.paint = lambda v, n, c, e, g, ao: (c * (.84 + .3 * fbm(v, 13)[:, None]), e, g); return m
 
-SK2, LIP, HA2, GL = '#c98f70', '#9a5342', '#6e2a10', '#7ff0dc'
+SK2, LIP, HA2, GL = '#c98f70', '#96604c', '#6e2a10', '#7ff0dc'
 def rough(m): m.disp = lambda P: .0025 * noise(P, 34) + .0018 * noise(P * np.array([1, .25, 1], np.float32), 60); m.paint = lambda v, n, c, e, g, ao: (c * (.84 + .3 * fbm(v, 15)[:, None]), e, g); return m
 def head(t):
     """her face, her braids, and four kinds of thing to keep the rain off"""
-    m = Model(.012); skeleton(m); HAC = '#a8451a'
+    m = Model(.0085); skeleton(m); m.soft = .0025; w = Model(.0095); skeleton(w); w.soft = .0012; HAC = '#7d3414'
     m.cone((0, 1.48, 0), (0, 1.63, .008), .08, .074, SK, 'neck', .02); m.ell((0, 1.72, .005), (.103, .122, .108), SK, 'head', .02); m.ell((0, 1.662, .048), (.079, .058, .064), SK, 'head', .03); m.ell((0, 1.632, .078), (.036, .026, .03), SK, 'head', .02) # skull, jaw, chin
     m.cone((0, 1.752, .1), (0, 1.706, .131), .0125, .0155, SK, 'head', .01); m.ell((0, 1.703, .134), (.0185, .0145, .0155), SK2, 'head', .008); m.cone((-.07, 1.757, .085), (.07, 1.757, .085), .02, .02, SK, 'head', .02) # nose, brow
     lr(lambda sd, s: (m.ell((.0165 * s, 1.7, .125), (.0095, .0085, .0105), SK2, 'head', .005), m.ell((.055 * s, 1.692, .083), (.03, .024, .024), SK2, 'head', .02), m.ell((.106 * s, 1.715, 0), (.014, .03, .02), SK2, 'head', .006),
-        m.ell((.041 * s, 1.733, .1015), (.0215, .0125, .01), '#7a4a36', 'head', .004), m.ell((.041 * s, 1.732, .1045), (.0165, .0095, .0095), '#efe6d4', 'head', .0015), m.ell((.039 * s, 1.7325, .1115), (.0072, .0082, .0045), '#2c5b4a', 'head', .0008), m.ell((.039 * s, 1.7325, .1148), (.0036, .0042, .0024), '#07100d', 'head', .0005, gloss=1),
-        m.cone((.021 * s, 1.744, .1105), (.061 * s, 1.742, .0935), .0055, .005, SK2, 'head', .002), m.cone((.015 * s, 1.763, .1105), (.045 * s, 1.774, .1065), .0095, .009, HA2, 'head', .003), m.cone((.045 * s, 1.774, .1065), (.074 * s, 1.763, .087), .009, .0055, HA2, 'head', .003)))
-    m.cone((-.027, 1.669, .1105), (.0, 1.6665, .1165), .0062, .0075, LIP, 'head', .004); m.cone((.0, 1.6665, .1165), (.029, 1.6715, .1095), .0075, .006, LIP, 'head', .004); m.ell((0, 1.6565, .1115), (.019, .007, .008), LIP, 'head', .005); m.cone((-.03, 1.6625, .1125), (.031, 1.6655, .1115), .0022, .0022, '#3a1510', 'head', .001)
+        w.ell((.041 * s, 1.7325, .1035), (.0245, .0165, .0105), '#8a5641', 'head', .002), w.ell((.041 * s, 1.732, .108), (.0195, .013, .0105), '#e4dac8', 'head', .0012), w.ell((.0415 * s, 1.7325, .1165), (.0092, .0112, .005), '#1f4a3c', 'head', .0008), w.ell((.0415 * s, 1.7325, .1205), (.005, .006, .003), '#050a08', 'head', .0005, gloss=1),
+        w.cone((.02 * s, 1.7475, .1175), (.063 * s, 1.745, .1), .0048, .0045, '#7a4634', 'head', .002), w.cone((.015 * s, 1.763, .1105), (.045 * s, 1.774, .1065), .0065, .0068, HA2, 'head', .003), w.cone((.045 * s, 1.774, .1065), (.074 * s, 1.763, .087), .0068, .0035, HA2, 'head', .003)))
+    w.cone((-.027, 1.669, .1105), (.0, 1.6665, .1165), .0062, .0075, LIP, 'head', .004); w.cone((.0, 1.6665, .1165), (.029, 1.6715, .1095), .0075, .006, LIP, 'head', .004); w.ell((0, 1.6565, .1115), (.019, .007, .008), LIP, 'head', .005); w.cone((-.03, 1.6635, .1145), (.029, 1.665, .1135), .0026, .0026, '#3a1510', 'head', .001)
     m.cone((.062, 1.722, .093), (.048, 1.672, .098), .0028, .002, '#e6b79a', 'head', .002) # an old scar
     for i in range(15): # hair drawn back in ropes
-        a = (i - 7) / 7 * 1.45; x, z = np.sin(a), np.cos(a); m.tube([(x * .088, 1.803 + .012 * z, z * .088 - .004), (x * .108, 1.842, z * .045 - .03), (x * .1, 1.8, -.095), (x * .062, 1.7, -.108)], [.0165, .0215, .023, .018], HAC if i % 2 else '#8a3614', 'head', .006)
+        a = (i - 7) / 7 * 1.45; x, z = np.sin(a), np.cos(a); m.tube([(x * .088, 1.803 + .012 * z, z * .088 - .004), (x * .108, 1.842, z * .045 - .03), (x * .1, 1.8, -.095), (x * .062, 1.7, -.108)], [.0165, .0215, .023, .018], HAC if i % 2 else '#682a10', 'head', .006)
     m.ell((0, 1.765, -.04), (.112, .1, .098), HA2, 'head', .01)
     def braid(sd, s):
         P = np.array([(.1 * s, 1.765, -.012), (.128 * s, 1.69, .0), (.143 * s, 1.61, .035), (.15 * s, 1.53, .1), (.148 * s, 1.44, .165), (.142 * s, 1.35, .195), (.138 * s, 1.275, .2)]); n = 15
@@ -59,23 +59,23 @@ def head(t):
             f = 1 - .3 * i / n
             for side in (1, -1):
                 u = min(i + (.5 if side < 0 else 0), n - 1) / (n - 1) * (len(P) - 1); k = min(int(u), len(P) - 2); q = P[k] + (P[k + 1] - P[k]) * (u - k); d = P[k + 1] - P[k]; d = d / np.linalg.norm(d); o = np.cross(d, (0, 0, 1)); o = o / (np.linalg.norm(o) + 1e-6)
-                m.cone(tuple(q + o * side * .0215 * f - d * .014), tuple(q + d * .02 + np.array([0, 0, .006])), .0215 * f, .0155 * f, HAC if side > 0 else '#b8521f', 'head' if i < 3 else 'chest', .003)
+                m.cone(tuple(q + o * side * .0215 * f - d * .014), tuple(q + d * .02 + np.array([0, 0, .006])), .0215 * f, .0155 * f, HAC if side > 0 else '#8f4119', 'head' if i < 3 else 'chest', .003)
         m.cone((.138 * s, 1.283, .2), (.138 * s, 1.258, .2), .021, .023, BZ, 'chest', .003, gloss=.9); m.cone((.138 * s, 1.255, .2), (.136 * s, 1.2, .2), .017, .006, HAC, 'chest', .005)
     lr(braid); ring = lambda r, y, c, w=.012, z=1.03, **k: m.tube([(np.sin(a) * r, y + .01 * np.cos(a), np.cos(a) * r * z - .008) for a in np.linspace(0, 6.283, 21)], [w] * 21, c, 'head', .004, **k)
     if t == 0: ring(.1135, 1.795, IR, .0115, gloss=.8); m.ell((0, 1.805, .117), (.017, .021, .009), WX, 'head', .003, em=.6)
     if t == 1: # a kettle hat, dented
-        m.ell((0, 1.83, -.008), (.122, .085, .126), IR, 'head', .004, gloss=.85); m.cone((0, 1.802, -.008), (0, 1.79, -.008), .13, .19, IR2, 'head', .006, gloss=.8); ring(.186, 1.79, IR, .009, gloss=.9); ring(.127, 1.812, '#2f8f80', .009); lr(lambda sd, s: m.cone((.112 * s, 1.79, .01), (.075 * s, 1.655, .03), .007, .007, LE, 'head', .003))
+        m.ell((0, 1.83, -.008), (.122, .085, .126), IR, 'head', .004, gloss=.85); m.ell((0, 1.8, -.008), (.186, .017, .186), IR2, 'head', .008, gloss=.8); ring(.186, 1.797, IR, .009, gloss=.9); ring(.127, 1.812, '#2f8f80', .009); lr(lambda sd, s: m.cone((.112 * s, 1.79, .01), (.075 * s, 1.655, .03), .007, .007, LE, 'head', .003))
     if t == 2: # bronze, cast like a bell
-        m.ell((0, 1.825, -.008), (.12, .105, .124), BZ, 'head', .006, gloss=1); m.cone((0, 1.83, -.01), (0, 1.79, -.01), .118, .142, BZ, 'head', .01, gloss=1); ring(.143, 1.792, BZ2, .012, gloss=1); ring(.122, 1.845, BZ2, .006, gloss=1); m.tube([(0, 1.925 + np.cos(a) * .028, -.01 + np.sin(a) * .028) for a in np.linspace(0, 6.283, 9)], [.0095] * 9, IR, 'head', .004, gloss=.8); m.cone((0, 1.795, .135), (0, 1.727, .142), .0095, .0065, BZ, 'head', .004, gloss=1)
+        m.ell((0, 1.825, -.008), (.12, .105, .124), BZ, 'head', .006, gloss=1); m.ell((0, 1.803, -.01), (.14, .02, .14), BZ, 'head', .015, gloss=1); ring(.143, 1.8, BZ2, .012, gloss=1); ring(.122, 1.845, BZ2, .006, gloss=1); m.tube([(0, 1.925 + np.cos(a) * .028, -.01 + np.sin(a) * .028) for a in np.linspace(0, 6.283, 9)], [.0095] * 9, IR, 'head', .004, gloss=.8); m.cone((0, 1.795, .135), (0, 1.727, .142), .0095, .0065, BZ, 'head', .004, gloss=1)
         for i in range(7): a = (i - 3) * .52 + 3.14; m.cone((np.sin(a) * .115, 1.78, np.cos(a) * .115), (np.sin(a) * .15, 1.7, np.cos(a) * .15), .03, .008, FU, 'head', .012)
     if t == 3: # a crown of candles, lit for the forty
         ring(.119, 1.8, '#2b2f30', .0155, gloss=.9); ring(.126, 1.815, '#a8232f', .0055, em=.9)
         for i in range(9): a = (i - 4) * .4; x, z = np.sin(a) * .121, np.cos(a) * .124 - .008; L = .055 + .022 * ((i * 7) % 3); m.cone((x, 1.81, z), (x * 1.04, 1.82 + L, z), .0115, .0095, '#e8dcc0', 'head', .003); m.ell((x * 1.04, 1.842 + L, z), (.0085, .0185, .0085), WX, 'head', .001, em=1)
         lr(lambda sd, s: (m.tube([(.115 * s, 1.81, -.04), (.19 * s, 1.86, -.07), (.225 * s, 1.95, -.06), (.2 * s, 2.03, -.03)], [.018, .016, .012, .004], '#cbbf9f', 'head', .004), m.cone((.2 * s, 1.875, -.07), (.265 * s, 1.93, -.04), .012, .004, '#cbbf9f', 'head', .006)))
-    return rough(m)
+    return rough(m), w
 def mantle(t):
     """what she wears over the coat: fur, plate, and the sign of the bell"""
-    m = Model(.012); skeleton(m); A, B = [(FU, FU2), (FU, FU2), ('#4b3c30', '#77624a'), ('#1d1b1c', '#3a3334')][t]; P1, P2 = [(LE, '#5a3c26'), (IR, IR2), (BZ, BZ2), ('#34302f', '#1e1c1d')][t]; g = [.4, .85, 1, .9][t]
+    m = Model(.012); skeleton(m); m.soft = .003; A, B = [(FU, FU2), (FU, FU2), ('#4b3c30', '#77624a'), ('#1d1b1c', '#3a3334')][t]; P1, P2 = [(LE, '#5a3c26'), (IR, IR2), (BZ, BZ2), ('#34302f', '#1e1c1d')][t]; g = [.4, .85, 1, .9][t]
     for ring_, (r0, r1, y0, y1, w0, w1, n) in enumerate([(.13, .275, 1.525, 1.435, .05, .02, 19), (.17, .31, 1.495, 1.38, .036, .007, 23), (.12, .22, 1.545, 1.49, .034, .008, 17)]):
         for i in range(n):
             a = (i + ring_ * .37) / n * 6.283; x, z = np.sin(a), np.cos(a); r = 1 + .09 * ((i * 5) % 3 - 1)
