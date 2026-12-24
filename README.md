@@ -25,3 +25,9 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - New beasts: `bear` (attack `maul`) and `caller` (attack `sing`: its pack takes half damage, any hit breaks the song). The warden of a hall is a large bear; its room shuts with roots, and a pillar it charges into stuns it (`game.post`).
 - `run.part` counts the dead of packs that are not finished, so walking in and out never brings them back.
 - Models: `tools/vault.py`, `tools/beasts.py`; sounds `song`, `door`, `bless` in `tools/sound.py`; lines `u1` to `u10` in `tools/voice.py`.
+
+## 0.7.0: the White Reach
+- A second land: from depth 2 a third road goes out over the ice (`run.land >= ICE`, `land.ice`). Three skies (`aurora`, `gold`, `white` in `world.js`), models from `tools/ice.py`.
+- `stoat` in `beasts.js`: `dive`, `under`, `burst`. While buried it has `hid` (and `far`), so it can't be drawn, targeted or hit, but still counts as awake. The Rootsnare pulls it out. `token()` limits how many dig at once.
+- `mother`, the Hoarmother: `rift` (three lanes), `gale` (a cone that stops turning before it blows, at most five bites) and falling ice. `LORD(kind)` is true for both great lords.
+- Winning an ice road raises `char.off`, so the depth goes up and the wood's story waits where it was.

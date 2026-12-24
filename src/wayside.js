@@ -14,7 +14,7 @@ export class Wayside {
     this.clear(); const g = this.g, r = g.run; if (!r || r.home) return; r.sh ||= []; GLADES.forEach((G, i) => { if (!G.stone) return; const k = KEYS[(r.seed * 7 + i + (r.deep || 1)) % KEYS.length], used = r.sh.includes(i), l = g.world.lamps.find(l => l.stone === i); this.stones.push({ i, k, x: G.stone[0], z: G.stone[1], used, l }); if (l) l.c = used ? [.12, .14, .14] : BLESS[k].c; });
     if (!r.hall && land.way) this.door = { x: land.way[0], z: land.way[1], done: !!r.halls };
   }
-  awake() { return this.g.foes.some(f => !f.dead && !f.far && f.state !== 'sleep'); }
+  awake() { return this.g.foes.some(f => !f.dead && (!f.far || f.hid) && f.state !== 'sleep'); }
   use() { const g = this.g; if (!this.near || g.state !== 'play' || g.hero.dead) return; if (this.near === 'shut') { g.snd('fizzle', null, .6); return; } this.near = null; g.ui.ask(null); g.descend(); }
   update(dt) {
     const g = this.g, h = g.hero, fx = g.fx, r = g.run; if (!r || r.home) return; this.t += dt; if (h.bless && (h.bless.t -= dt) <= 0) { h.bless = null; g.snd('wither', null, .8); }
