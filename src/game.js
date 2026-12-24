@@ -34,13 +34,13 @@ export class Game {
   worth(it) { return it.rar * 100 + it.lv + (compare(this.char, it).up ? 150 : 0); }
   take(it) { const c = this.char, q = compare(c, it); if (it.tw && !c.relics.includes(it.tw)) c.relics.push(it.tw); if (this.settings.crush && !it.rar && !q.up) { this.gain(2, true); this.ui.broke(it, 2); this.snd('pop'); return; } c.bag.push(it); if (c.bag.length > BAG) { const w = c.bag.reduce((a, b) => this.worth(b) < this.worth(a) ? b : a); c.bag.splice(c.bag.indexOf(w), 1); const v = 2 + w.rar * 5; this.gain(v, true); this.ui.broke(w, v); this.snd('pop'); if (w === it) return; } this.ui.got(it, q); this.snd(it.rar === 3 ? 'rare' : 'pick'); this.keep(); }
   // ---- entering the land
-  pick(level) { this.level = LEVELS[level]; this.levelId = level; this.char = store.chars[this.slot()] || newChar(level === 'free'); return this.char; }
-  start(level) { this.level = LEVELS[level]; this.levelId = level; this.char = store.chars[this.slot()] || newChar(this.levelId === 'free'); if (this.char.deep > 1) this.deeper(this.want_ || 0); else this.enter(this.road(1)); this.want_ = 0; }
+  pick(level) { this.level = LEVELS[level]; this.levelId = level; this.char = store.chars[this.slot()] ||= newChar(level === 'free'); return this.char; }
+  start(level) { this.pick(level); if (this.char.deep > 1) this.deeper(this.want_ || 0); else this.enter(this.road(1)); this.want_ = 0; }
   road(deep, i = 0) { // a road is a land, a light, a boss and what makes it hard
     const r = Math.random, K = Object.keys(TRIALS), M = Object.keys(MOODS), tw = []; if (deep > 1) for (let n = deep > 5 ? 2 : 1; n; n--) tw.push(K.splice(Math.floor(r() * K.length), 1)[0]); const now = this.run?.mood || 'moon', L = M.filter(m => m !== now); return { seed: Math.floor(r() * 1e9), land: deep > 1 ? 1 + Math.floor(r() * 2e9) : 0, mood: deep > 1 ? L[Math.floor(r() * L.length)] : 'moon', deep, al: this.char.lv, tw, done: [], open: [], gate: false }; }
   roads() { const c = this.char; if (!c.roads || c.roads[0].deep !== c.deep) { const a = this.road(c.deep); let b; do b = this.road(c.deep); while (b.mood === a.mood || b.tw[0] === a.tw[0]); c.roads = [a, b]; } for (const r of c.roads) r.al = c.lv; this.keep(); return c.roads; }
   king() { return (this.run.deep % 2 === 0) !== (this.levelId === 'free'); } // the Stag King holds every second gate
-  resume(run) { this.level = LEVELS[run.level]; this.levelId = run.level; this.char = store.chars[this.slot()] || newChar(this.levelId === 'free'); this.enter(run); }
+  resume(run) { this.pick(run.level); this.enter(run); }
   enter(run) {
     this.clear(); this.run = run; this.world.travel(run.land || 0, run.mood || 'moon'); this.lv = 0; this.tw_ = 0; run.boss = this.king() ? 'king' : 'herald'; this.level_ = run.seed; this.st = stats(this.char, this.levelId === 'free'); const G = GLADES[run.at || 0]; this.hero = this.newHero(G.x, G.z + (run.at ? 0 : 1)); this.dress(true); this.body.stop(); this.body.cinit = false; this.kills = run.kills || 0; this.clock = run.clock || 0; this.bigBloom = 0; this.boss_ = null; this.state = 'play'; this.zoom = .55; this.camF.set(this.hero.x, .7, this.hero.z); this.glade = -1; this.check = run.at || 0; this.won_ = false; this.plan(); this.snd('horn'); this.keepRun(); }
   plan() { // where the packs lie is decided by the run's own seed, so a saved hunt comes back the same
