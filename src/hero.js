@@ -73,6 +73,11 @@ export class Body { // a skeleton, its poses and its feet on the ground
     R.write(this.data); this.tex.needsUpdate = true; this.root.updateMatrixWorld(true); this.bl.forEach((b, i) => { this.tip[i].set(0, .95, .19).applyMatrix4(b.matrixWorld); this.base[i].set(0, .25, .02).applyMatrix4(b.matrixWorld); });
   }
 }
+// where a great beast stands over the one who leads, they show through it as a glowing shape. Drawn after the beasts and before the body itself
+export function through(B) {
+  const P = {}, mk = m => { const o = new THREE.Mesh(m.geometry, P[m.material.uuid] ||= new THREE.ShaderMaterial({ uniforms: m.material.uniforms, defines: m.material.defines, vertexShader: m.material.vertexShader, fragmentShader: `void main(){ gl_FragColor=vec4(${B.who === 'maud' ? '1.7,1.05,.32' : '1.9,.16,.24'},.5); }`, depthFunc: THREE.GreaterDepth, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor })); o.frustumCulled = false; o.renderOrder = .4; o.visible = false; o.userData.cast = false; m.parent.add(o); m.renderOrder = .5; return [m, o]; };
+  B.thru = [B.mesh, ...B.parts].map(mk); B.see = on => { for (const [m, o] of B.thru) { o.visible = on; o.geometry = m.geometry; } };
+}
 export class HeroBody extends Body {
   constructor(scene, pack, ghost = false) {
     super(scene, pack.hero, { ghost }); this.mat.uniforms.uEdge.value.setRGB(.36, .46, .46); this.bm = material('plain', { detail: .3, dscale: 1.4, rim: 1.2, ghost });
