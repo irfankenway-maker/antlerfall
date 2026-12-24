@@ -75,7 +75,11 @@ export function material(kind, o = {}) {
     #ifdef CROWD
     varying vec4 vI;
     #endif
-    void main(){ vec3 n=normalize(vN); vec3 alb=pow(vC.rgb,vec3(2.2))*uTint; float ao=vC.a, em=vX.x, gl=vX.y;
+    void main(){
+      #ifdef CUT
+      { vec3 ax=uEye-uFocus; float q=dot(vP-uFocus,ax)/dot(ax,ax); float cd=length(vP-uFocus-ax*clamp(q,0.,1.)); float cu=smoothstep(8.5,4.5,cd)*smoothstep(.03,.10,q)*smoothstep(1.,1.8,vP.y); vec2 z=floor(mod(gl_FragCoord.xy,4.)); float dz=fract(dot(z,vec2(.4375,.6875))+.03); if(cu>dz) discard; }
+      #endif
+      vec3 n=normalize(vN); vec3 alb=pow(vC.rgb,vec3(2.2))*uTint; float ao=vC.a, em=vX.x, gl=vX.y;
       vec3 an=abs(n); vec2 uv=an.y>max(an.x,an.z)?vO.xz:(an.x>an.z?vO.zy:vO.xy); vec4 t=texture2D(uNoise,uv*uDS); float dt=t.g*.6+t.a*.4;
       alb*=mix(1.,.45+1.15*dt,uDetail); n=normalize(n+(vec3(t.r,t.g,t.a)-.5)*uDetail*.55); gl=clamp(gl+(dt-.5)*.35*uDetail,0.,1.);
       float wet=1.-smoothstep(.0,.35,vP.y); alb*=1.-.45*wet; gl=mix(gl,.6,wet*.5);

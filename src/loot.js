@@ -1,0 +1,34 @@
+// Gear: what drops, what it does, and what it is worth to the hunter who wears it.
+export const SLOTS = { blades: 'Twin blades', hood: 'Hood', coat: 'Coat', grips: 'Grips', boots: 'Boots', charm: 'Charm' };
+export const RARITY = [{ name: 'Plain', c: '#d6ccb4', l: [.8, .75, .6] }, { name: 'Fine', c: '#74d6c4', l: [.25, 1.5, 1.3] }, { name: 'Rare', c: '#f2b84e', l: [2.2, 1.25, .25] }, { name: 'Relic', c: '#ff5668', l: [3.2, .28, .45] }];
+export const TWISTS = {
+  deep: { skill: 'cut', slot: 'blades', name: 'Deep Thorns', text: 'Cuts leave two marks instead of one.' }, reach: { skill: 'cut', slot: 'blades', name: 'Long Harvest', text: 'Your blades reach further, and every third cut hits all around you.' }, hunger: { skill: 'cut', slot: 'blades', name: 'Hunger', text: 'Every kill shortens the wait for all your skills.' },
+  echo: { skill: 'step', slot: 'boots', name: 'The Second Shadow', text: 'Briar Step leaves a copy of you behind that keeps cutting.' }, third: { skill: 'step', slot: 'boots', name: 'Restless Feet', text: 'Briar Step holds one more charge.' },
+  vortex: { skill: 'turn', slot: 'grips', name: 'Hungering Edge', text: 'Reaping Turn drags nearby beasts into the blades.' }, gale: { skill: 'turn', slot: 'grips', name: 'Long Winter', text: 'Reaping Turn costs half as much sap.' },
+  share: { skill: 'snare', slot: 'hood', name: 'One Root, Many Thorns', text: 'Snared beasts pass their marks to each other.' }, twin: { skill: 'snare', slot: 'hood', name: 'Second Root', text: 'Rootsnare strikes twice: once where you aim, once around you.' },
+  chain: { skill: 'bloom', slot: 'charm', name: 'Everbloom', text: 'Each kill by Red Bloom sets off a smaller bloom.' }, feast: { skill: 'bloom', slot: 'charm', name: 'Red Feast', text: 'Every bloom kill heals you.' },
+  barbs: { skill: 'step', slot: 'coat', name: 'Barbed Skin', text: 'Being hit plants three thorns in everything around you.' }, bark: { skill: 'step', slot: 'coat', name: 'Oak That Walked', text: 'You take a quarter less harm while your sap is over half.' },
+};
+export const AFFIX = { // [least, most, how it reads]
+  dmg: [5, 10, '+# % damage'], crit: [2, 5, '+# % critical chance'], cdm: [10, 22, '+# % critical damage'], as: [3, 7, '+# % attack speed'], life: [8, 16, '+# life'], arm: [5, 10, '+# armour'], sap: [1, 3, '+# sap from each cut'], cdr: [3, 7, 'Skills return # % sooner'], ms: [3, 6, '+# % walking speed'], bloom: [7, 15, '+# % Red Bloom damage'], lok: [1, 3, '# life for each kill'], luck: [5, 12, '+# % better finds'],
+};
+const FITS = { blades: ['dmg', 'crit', 'cdm', 'as', 'bloom', 'lok'], hood: ['life', 'arm', 'cdr', 'sap', 'crit', 'luck'], coat: ['life', 'arm', 'lok', 'dmg', 'cdr'], grips: ['as', 'crit', 'dmg', 'arm', 'sap'], boots: ['ms', 'life', 'arm', 'cdr', 'lok'], charm: ['dmg', 'bloom', 'cdm', 'sap', 'luck', 'life'] };
+const BASE = { blades: ['Hookblades', 'Reed Knives', 'Bone Sickles', 'Drowned Steel', 'Briar Fangs'], hood: ['Rain Hood', 'Moss Cowl', 'Stag Mask', 'Reed Veil'], coat: ['Oiled Coat', 'Bark Mail', 'Eelskin Coat', 'Hunter\'s Hide'], grips: ['Cord Wraps', 'Thorn Grips', 'Gut Gloves', 'Ferry Gloves'], boots: ['Mud Boots', 'Stilt Shoes', 'Wader Boots', 'Quiet Soles'], charm: ['Lantern Bead', 'Wolf Tooth', 'Bell Shard', 'River Stone'] };
+const FIRST = ['Old', 'Sunken', 'Sharp', 'Patient', 'Bitter', 'Wet', 'Hollow', 'Grey'], LAST = ['of the Ferryman', 'of Nine Floods', 'of the Deep Wood', 'of Teeth', 'of the Last Bell', 'of Black Water', 'of Long Roots', 'of the Quiet'];
+const R = Math.random, pick = a => a[Math.floor(R() * a.length)], lerp = (a, b, k) => a + (b - a) * k; let ids = Date.now() % 1e9;
+export function roll(luck = 0, kind = 'beast') { const W = { beast: [58, 32, 9.4, .6], elite: [8, 42, 42, 8], chest: [12, 42, 38, 8], boss: [0, 25, 57, 18] }[kind], w = W.map((v, i) => v * (i > 1 ? 1 + luck / 100 : 1)); let x = R() * w.reduce((a, b) => a + b); for (let i = 0; i < 4; i++) if ((x -= w[i]) < 0) return i; return 0; }
+export function forge(lv, rar, o = {}) {
+  let slot = o.slot || pick(Object.keys(SLOTS)), tw = o.tw; if (rar === 3 && !tw) { const have = o.have || new Set(), all = Object.keys(TWISTS).filter(t => !o.slot || TWISTS[t].slot === slot), fresh = all.filter(t => !have.has(t)); tw = pick(fresh.length ? fresh : all); } if (tw) slot = TWISTS[tw].slot;
+  const it = { id: ++ids, slot, rar, lv, af: {}, fresh: 1 }, q = [.92, 1, 1.09, 1.2][rar] * lerp(.95, 1.05, R()); if (slot === 'blades') it.w = Math.max(8, Math.round(10 * Math.pow(1.08, lv - 1) * q * 10) / 10); else { it.a = Math.round((3 + lv * 1.1) * q * (slot === 'coat' ? 1.8 : slot === 'charm' ? .5 : 1)); if (slot === 'coat' || slot === 'hood' || slot === 'boots') it.v = Math.round((4 + lv * 1.8) * q); }
+  const pool = [...FITS[slot]], grow = 1 + Math.min(1.2, lv * .025); for (let n = [0, 1, 3, 3][rar]; n > 0; n--) { const k = pool.splice(Math.floor(R() * pool.length), 1)[0], [a, b] = AFFIX[k]; let v = lerp(a, b, R()) * grow; if (k === 'life' || k === 'arm') v = lerp(a, b, R()) * (.5 + lv * .16); it.af[k] = Math.max(1, Math.round(v)); }
+  const base = pick(BASE[slot]); it.name = tw ? TWISTS[tw].name : rar === 0 ? base : rar === 1 ? `${pick(FIRST)} ${base}` : `${base} ${pick(LAST)}`; if (tw) it.tw = tw; return it;
+}
+export const newChar = () => { const g = {}; for (const s of ['blades', 'coat']) { g[s] = forge(1, 0, { slot: s }); g[s].fresh = 0; } g.blades.w = 10; return { lv: 1, xp: 0, gear: g, bag: [], deep: 1, best: 1, kills: 0, relics: [] }; };
+export const need = lv => 46 + 13 * Math.min(lv, 14);
+export function stats(c, free) { // everything the fight needs to know about the hunter
+  const s = { w: 8, dmg: 0, crit: 8, cdm: 65, as: 0, life: 100 + 9 * (c.lv - 1), arm: 0, sap: 0, cdr: 0, ms: 0, bloom: 0, lok: 0, luck: 0, tw: new Set(free ? Object.keys(TWISTS) : []) };
+  for (const it of Object.values(c.gear)) { if (!it) continue; if (it.w) s.w = it.w; s.arm += it.a || 0; s.life += it.v || 0; for (const k in it.af) s[k] += it.af[k]; if (it.tw) s.tw.add(it.tw); } s.crit = Math.min(60, s.crit); s.cdr = Math.min(50, s.cdr); s.as = Math.min(80, s.as); s.ms = Math.min(35, s.ms);
+  s.hit = s.w / 10 * Math.pow(1.05, c.lv - 1) * (1 + s.dmg / 100); s.soak = s.arm / (s.arm + 62 + 13 * c.lv); s.power = s.hit * (1 + s.crit / 100 * s.cdm / 100) * (1 + s.as / 100); s.tough = s.life / (1 - s.soak); return s;
+}
+export function compare(c, it) { const a = stats(c), b = stats({ ...c, gear: { ...c.gear, [it.slot]: it } }), p = Math.round((b.power / a.power - 1) * 100), t = Math.round((b.tough / a.tough - 1) * 100); return { p, t, up: p + t * .8 > 0 || !c.gear[it.slot] }; }
+export const lines = it => [...(it.w ? [`${Math.round(it.w)} blade damage`] : []), ...(it.a ? [`${it.a} armour`] : []), ...(it.v ? [`${it.v} life`] : []), ...Object.entries(it.af).map(([k, v]) => AFFIX[k][2].replace('# ', v + ' ').replace('#', v).replace(' %', '%'))];

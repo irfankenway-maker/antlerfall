@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Rig } from './rig.js';
 import { material, U } from './shade.js';
-import { groundY, height } from './world.js';
+import { groundY, height } from './land.js';
 // Wystan: poses are written as targets for hands, feet and blades, then blended. Cloak is a small cloth simulation.
 const V = THREE.Vector3, Qt = THREE.Quaternion, S = Math.sin, C = Math.cos, TAU = Math.PI * 2, sm = (x, y, k) => { k = Math.min(1, Math.max(0, (k - x) / (y - x))); return k * k * (3 - 2 * k); };
 const KEYS = { hip: 3, rh: 3, rs: 3, rc: 3, rn: 3, hL: 3, hR: 3, bL: 3, bR: 3, eL: 3, eR: 3, fL: 4, fR: 4 }, LEN = Object.values(KEYS).reduce((a, b) => a + b, 0), OFF = {}; { let o = 0; for (const k in KEYS) { OFF[k] = o; o += KEYS[k]; } }
@@ -47,6 +47,7 @@ export class HeroBody {
     this.bm.uniforms.uEdge.value.setRGB(1.5, .5, .42); this.root = new THREE.Group(); this.root.scale.setScalar(1.08); this.root.add(this.mesh); this.bl = ['L', 'R'].map(() => { const b = new THREE.Mesh(pack.blade.geo, this.bm); b.matrixAutoUpdate = false; b.scale.setScalar(1); this.root.add(b); return b; }); for (const o of [this.mesh, ...this.bl]) { o.frustumCulled = false; o.userData.cast = !ghost; if (ghost) o.renderOrder = 5; } scene.add(this.root);
     this.cur = P(F); this.from = P(F); this.blend = 1; this.yaw = 0; this.ph = 0; this.tip = [new V(), new V()]; this.base = [new V(), new V()]; this.clip = null; this.ct = 0; this.sp = 0; if (!ghost) this.makeCloak(scene);
   }
+  wear(g) { const k = g.blades?.rar || 0, c = [[1.5, .5, .42], [.5, 1.7, 1.5], [2.4, 1.5, .4], [3.2, .35, .5]][k], q = g.coat?.rar || 0; this.bm.uniforms.uEdge.value.setRGB(...c); this.cmat?.uniforms.uTint.value.setRGB(...[[1, 1, 1], [.42, 1.5, 1.35], [1.55, 1.75, .6], [1.45, .45, .5]][q]); }
   play(name, dur, rate) { this.from.set(this.cur); this.blend = 0; this.br = rate || 16; this.clip = name; this.ct = 0; this.cd = dur || CLIP[name]?.d; }
   stop() { if (this.clip) { this.from.set(this.cur); this.blend = 0; this.br = 9; this.clip = null; } }
   set(pos, yaw) { this.root.position.copy(pos); this.root.rotation.y = yaw; this.yaw = yaw; }
@@ -70,7 +71,7 @@ export class HeroBody {
   makeCloak(scene) {
     const W = this.cw = 11, H = this.ch = 12, n = W * H; this.cp = Array.from({ length: n }, () => new V()); this.co = Array.from({ length: n }, () => new V()); const g = this.cg = new THREE.BufferGeometry(), idx = [], uv = [], col = new Float32Array(n * 4), ax = new Float32Array(n * 4); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { uv.push(i / (W - 1), j / (H - 1)); const s = j / (H - 1), f = .82 + .18 * C(i * 2.1); col.set([.42 * f + .06 * s, .085 * f, .06 * f, 1 - .25 * (i % 2)], (j * W + i) * 4); ax.set([0, .12, 0, 0], (j * W + i) * 4); if (i < W - 1 && j < H - 1) { const a = j * W + i; idx.push(a, a + W, a + 1, a + 1, a + W, a + W + 1); } }
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aCol', new THREE.BufferAttribute(col.map(v => Math.pow(v, .72)), 4)); g.setAttribute('aX', new THREE.BufferAttribute(ax, 4)); g.setIndex(idx);
-    const m = material('plain', { detail: .5, dscale: 1.1, rim: 1.5, side: THREE.DoubleSide }); const tear = s => s.replace('void main(){', 'varying vec2 vU; void main(){ vU=uv;').replace(/^/, ''); m.vertexShader = tear(m.vertexShader); m.fragmentShader = m.fragmentShader.replace('void main(){ vec3 n=normalize(vN);', 'varying vec2 vU; void main(){ float tr=texture2D(uNoise,vec2(vU.x*.55,.2)).a*.42+texture2D(uNoise,vec2(vU.x*1.9,.6)).g*.2; if(vU.y>1.12-tr) discard; vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n;').replace('texture2D(uNoise,uv*uDS)', 'texture2D(uNoise,vU*vec2(1.6,.7))');
+    const m = material('plain', { detail: .5, dscale: 1.1, rim: 1.5, side: THREE.DoubleSide }); const tear = s => s.replace('void main(){', 'varying vec2 vU; void main(){ vU=uv;').replace(/^/, ''); m.vertexShader = tear(m.vertexShader); m.fragmentShader = m.fragmentShader.replace(/void main\(\)\{\s*#ifdef CUT[\s\S]*?#endif\s*vec3 n=normalize\(vN\);/, 'varying vec2 vU; void main(){ float tr=texture2D(uNoise,vec2(vU.x*.55,.2)).a*.42+texture2D(uNoise,vec2(vU.x*1.9,.6)).g*.2; if(vU.y>1.12-tr) discard; vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n;').replace('texture2D(uNoise,uv*uDS)', 'texture2D(uNoise,vU*vec2(1.6,.7))');
     this.cloak = new THREE.Mesh(g, m); this.cloak.frustumCulled = false; this.cloak.userData.cast = true; scene.add(this.cloak); m.uniforms.uEdge.value.setRGB(.5, .22, .16); this.cmat = m; this.cinit = false;
   }
   cloth(dt, vel) {

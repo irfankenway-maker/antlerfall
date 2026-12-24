@@ -62,10 +62,22 @@ def bell(f, d=1.4, k=.5): return metal(d, [f, f * 2.01, f * 2.99, f * 4.2], k)
 S['heal'] = mix(.5 * bell(587), at(.5 * bell(880), .07)); S['rare'] = verb(mix(*[at(.5 * bell(f, 2.2, .8), i * .11) for i, f in enumerate((293.7, 440, 587.3, 698.5, 880))], .4 * at(bp(nz(1.6), 3000, 9000) * env(T(1.6), .5, .4) * .3, 0)), 2, .5); S['take'] = verb(mix(thump(1, 150, 45, .08, .3), .5 * bell(440, 1.6, .7), .5 * bell(659, 1.6, .7)), 1.5, .4)
 S['win'] = verb(mix(*[at(.45 * bell(f, 3, 1.2), i * .16) for i, f in enumerate((220, 293.7, 349.2, 440, 587.3, 880))], thump(1.5, 100, 36, .1, .5)), 2.5, .5); S['click'] = mix(bp(nz(.05), 900, 3500) * np.exp(-T(.05) / .006), .3 * thump(.06, 400, 200, .01, .015))
 def horn(d, f): t = T(d); vib = 1 + .006 * np.sin(2 * np.pi * 4.6 * t) * np.clip(t - .4, 0, 1); g = np.minimum(t / .14, 1) * np.clip((d - t) / .5, 0, 1); ph = 2 * np.pi * np.cumsum(f * vib * (1 - .05 * np.exp(-t / .06))) / SR; return sum(np.sin(ph * k) / k ** .8 * np.exp(-(k - 1) * (.55 - .32 * g)) for k in range(1, 14)) * g
+# 0.2.0: heavier blows, and the sounds of finding things
+crack = lambda d, lo, hi, k: bp(nz(d), lo, hi) * np.exp(-T(d) / k)
+for i in range(4): S[f'hit{i}'] = sat(mix(flesh(.26, 1.15), thump(.3, 230 - 12 * i, 48, .022, .1) * 1.5, crack(.05, 1400 + 200 * i, 7500, .006) * 1.5, .7 * at(crack(.14, 420, 1700, .04), .02), .12 * metal(.2, [1900 + i * 210, 3170 + i * 160], .04)), 2.2)
+for i in range(2): S[f'crunch{i}'] = sat(mix(flesh(.45, 1.4), thump(.6, 180, 36, .045, .24) * 2.1, *[at(crack(.06, 800, 5600, .01) * r, s) for s, r in ((0, 1.3), (.028, .8), (.05 + .01 * i, 1.1), (.09, .7), (.14, .5))], .6 * at(water(.35, .6, 11 + i), .05)), 2.4)
+S['slam'] = sat(mix(thump(1.0, 150, 30, .07, .36) * 2.2, crack(.6, 160, 2000, .11) * 1.2, crack(.08, 900, 6000, .01), water(.8, .9)), 2.2)
+for i in range(3): S[f'gore{i}'] = sat(mix(water(.4, .9, 20 + i), bp(nz(.35), 260, 1500) * env(T(.35), .006, .07) * 1.5, *[at(crack(.05, 700, 3800, .009) * .9, s) for s in (.01, .045 + .012 * i, .1)], thump(.3, 130, 50, .03, .09)), 1.8)
+for i in range(2): S[f'crit{i}'] = sat(mix(thump(.5, 260, 40, .03, .17) * 1.8, crack(.05, 2200, 9500, .007) * 2, .35 * metal(.5, [1480 + 160 * i, 2217, 3951], .12), flesh(.3, 1.2)), 2.4)
+S['level'] = verb(mix(thump(1.6, 110, 34, .1, .5) * 1.2, .35 * horn(1.5, 146.8), .28 * at(horn(1.5, 220), .1), *[at(.4 * bell(f, 2.4, .9), .12 + i * .09) for i, f in enumerate((293.7, 440, 587.3, 740, 880, 1174.7))]), 2.4, .5)
+S['pick'] = mix(.35 * bell(660, .5, .14), at(.3 * bell(990, .5, .16), .05), crack(.05, 1200, 4500, .012) * .5); S['drop'] = mix(.4 * metal(.5, [1310, 2093, 3322, 4710], .1), at(.25 * metal(.4, [1580, 2600, 3900], .08), .09), thump(.2, 170, 80, .02, .05) * .7)
+S['glint'] = verb(mix(thump(1.8, 90, 30, .12, .6) * 1.2, *[at(.42 * bell(f, 2.6, 1.0), i * .07) for i, f in enumerate((220, 329.6, 440, 554.4, 659.3, 1108.7))], .3 * at(whoosh(1.0, 800, 6000, .3, .8), 0)), 2.6, .6)
+S['drink'] = mix(*[at(np.sin(2 * np.pi * np.cumsum(260 + 60 * j + 900 * T(.09)) / SR) * np.hanning(len(T(.09))) * .8, .02 + j * .13) for j in range(3)], .35 * at(bell(523, 1, .4), .4), .5 * water(.5, .5, 31))
+S['chest'] = sat(verb(mix(creak(.7, 38, 8) * 1.1, at(thump(.5, 120, 45, .04, .16) * 1.6, .6), at(crack(.1, 500, 3000, .02), .6), *[at(.3 * bell(f, 1.6, .5), .66 + i * .06) for i, f in enumerate((392, 587.3, 784, 1174.7))]), 1.6, .35), 1.3)
 S['horn'] = verb(mix(.5 * horn(2.0, 110), .4 * horn(2.0, 164.8), .3 * at(horn(1.6, 220), .35)), 2.6, .55)
 def loud(x): # how loud on a phone speaker: nothing under 450 Hz counts
     y = hp(x, 450, 4); w = int(.05 * SR); e = np.sqrt(np.convolve(y ** 2, np.ones(w) / w, 'same').max()); return 20 * np.log10(e + 1e-9)
-TG = dict(foot=-30, wade=-28, splash=-23, thud=-25, swing=-22, click=-24, fizzle=-26, heal=-20, bloom=-12, slam=-15, crunch=-15, roar=-13, hit=-17, horn=-18, win=-17, rare=-18, take=-17, roots=-15, rot=-15)
+TG = dict(gore=-17, crit=-13, level=-15, pick=-24, drop=-22, glint=-14, drink=-20, chest=-17, foot=-30, wade=-28, splash=-23, thud=-25, swing=-22, click=-24, fizzle=-26, heal=-20, bloom=-12, slam=-13, crunch=-13, roar=-13, hit=-15.5, horn=-18, win=-17, rare=-18, take=-17, roots=-15, rot=-15)
 spr = []; idx = {}; pos = 0
 for n, x in S.items():
     x = np.asarray(x, float); f = int(.004 * SR); x[-f * 3:] *= np.linspace(1, 0, f * 3); x = hp(x, 28); b = n.rstrip('0123456789'); g = 10 ** ((TG.get(b, -19) - loud(x)) / 20); x = x * g; pk = np.abs(x).max(); x = np.tanh(x * 1.0) if pk > .9 else x
