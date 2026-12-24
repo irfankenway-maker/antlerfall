@@ -18,3 +18,10 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - One lantern on the water burns for every depth won, forty in all; the whole village grows brighter with them and with the people home.
 - Amber drops from breaking gear, named beasts, lords, coffers and freed people. Hild strengthens each of the six places you wear gear (kept when gear changes, `char.smith`) and raises old finds to your level, Nan sells unknown finds, Ysolt brews for good, Tam rows to the next road.
 - Models: `tools/folk.py`, `tools/village.py` (run `make_folk.py`, `make_village.py`).
+
+## 0.6.0: the halls below
+- `src/halls.js` builds the rooms under a road; `land.js` lays them out (`dig`) when the seed is at or below `HALL`. A hall is its own hunt (`run.hall`) that carries the road it came from in `run.up`; leaving halfway keeps it in `road.down`.
+- `src/wayside.js`: the stair down, the light up, and the old stones with their 45 second blessings (`hero.bless`).
+- New beasts: `bear` (attack `maul`) and `caller` (attack `sing`: its pack takes half damage, any hit breaks the song). The warden of a hall is a large bear; its room shuts with roots, and a pillar it charges into stuns it (`game.post`).
+- `run.part` counts the dead of packs that are not finished, so walking in and out never brings them back.
+- Models: `tools/vault.py`, `tools/beasts.py`; sounds `song`, `door`, `bless` in `tools/sound.py`; lines `u1` to `u10` in `tools/voice.py`.
