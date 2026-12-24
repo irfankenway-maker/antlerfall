@@ -1,0 +1,47 @@
+import * as THREE from 'three';
+// Small skeleton solver: body turns by bone, arms and legs reach for targets. Used live for Wystan, and baked to a texture for the beasts.
+const V = THREE.Vector3, Qt = THREE.Quaternion, _e = new THREE.Euler(0, 0, 0, 'YXZ'), a = new V(), b = new V(), c = new V(), d = new V(), q = new Qt(), q2 = new Qt(), m = new THREE.Matrix4(), t = new THREE.Matrix4(), ONE = new V(1, 1, 1);
+export class Rig {
+  constructor(bones) {
+    this.names = bones.map(x => x[0]); this.par = bones.map(x => x[1]); this.bind = bones.map(x => new V(x[2], x[3], x[4])); this.i = Object.fromEntries(this.names.map((n, i) => [n, i]));
+    this.off = this.bind.map((p, i) => this.par[i] < 0 ? p.clone() : p.clone().sub(this.bind[this.par[i]])); this.P = bones.map(() => new V()); this.Q = bones.map(() => new Qt()); this.n = bones.length;
+  }
+  fk(root, rot, skip) { // root: offset of bone 0; rot: {bone:[x,y,z]}
+    for (let i = 0; i < this.n; i++) { const p = this.par[i], r = rot[this.names[i]]; if (p < 0) { this.P[i].copy(this.off[i]); this.P[i].x += root[0]; this.P[i].y += root[1]; this.P[i].z += root[2]; this.Q[i].identity(); } else { this.P[i].copy(this.off[i]).applyQuaternion(this.Q[p]).add(this.P[p]); this.Q[i].copy(this.Q[p]); } if (r) this.Q[i].multiply(q.setFromEuler(_e.set(r[0], r[1], r[2], 'YXZ'))); }
+  }
+  // two-bone reach: bones u -> l -> f, end at target; pole = direction the joint bends towards
+  ik(u, l, f, target, pole) {
+    u = this.i[u]; l = this.i[l]; f = this.i[f]; const L1 = this.off[l].length(), L2 = this.off[f].length(), A = this.P[u]; a.copy(target).sub(A); let D = Math.min(a.length(), (L1 + L2) * .998); D = Math.max(D, Math.abs(L1 - L2) * 1.05); a.normalize();
+    const x = (L1 * L1 - L2 * L2 + D * D) / (2 * D), y = Math.sqrt(Math.max(0, L1 * L1 - x * x)); b.copy(pole).addScaledVector(a, -b.copy(pole).dot(a)); b.copy(pole).addScaledVector(a, -pole.dot(a)).normalize();
+    const K = c.copy(A).addScaledVector(a, x).addScaledVector(b, y).clone(), E = d.copy(A).addScaledVector(a, D).clone();
+    const aim = (i, child, to) => { const base = this.Q[this.par[u]]; b.copy(this.off[child]).applyQuaternion(base).normalize(); q2.setFromUnitVectors(b, a.copy(to).sub(this.P[i]).normalize()); this.Q[i].copy(q2).multiply(base); };
+    aim(u, l, K); this.P[l].copy(K); aim(l, f, E); this.P[f].copy(E); this.Q[f].copy(this.Q[l]);
+  }
+  after(i) { for (let k = i + 1; k < this.n; k++) if (this.par[k] === i) { this.P[k].copy(this.off[k]).applyQuaternion(this.Q[i]).add(this.P[i]); this.Q[k].copy(this.Q[i]); this.after(k); } }
+  write(out, o = 0) { for (let i = 0; i < this.n; i++) { m.compose(this.P[i], this.Q[i], ONE); t.makeTranslation(-this.bind[i].x, -this.bind[i].y, -this.bind[i].z); m.multiply(t); const e = m.elements, k = o + i * 12; out[k] = e[0]; out[k + 1] = e[4]; out[k + 2] = e[8]; out[k + 3] = e[12]; out[k + 4] = e[1]; out[k + 5] = e[5]; out[k + 6] = e[9]; out[k + 7] = e[13]; out[k + 8] = e[2]; out[k + 9] = e[6]; out[k + 10] = e[10]; out[k + 11] = e[14]; } }
+}
+const S = Math.sin, C = Math.cos, TAU = Math.PI * 2, mix = (x, y, k) => x + (y - x) * k, sm = (x, y, k) => { k = Math.min(1, Math.max(0, (k - x) / (y - x))); return k * k * (3 - 2 * k); };
+export const CLIPS = { idle: 24, trot: 16, run: 16, brace: 16, charge: 14, attack: 22, hit: 8, held: 12, fly: 8, death: 20, rise: 16 };
+export function bakeBeast(bones, k) { // k: body character: {stride, bounce, reach}
+  const rig = new Rig(bones), total = Object.values(CLIPS).reduce((x, y) => x + y, 0), data = new Float32Array(total * rig.n * 12), start = {}; let row = 0;
+  const foot = { FL: rig.bind[rig.i.FL3], FR: rig.bind[rig.i.FR3], BL: rig.bind[rig.i.BL3], BR: rig.bind[rig.i.BR3] }, T = new V(), pole = new V(), leg = rig.bind[rig.i.root].y;
+  const legs = (fn, curl = {}) => { for (const n of ['FL', 'FR', 'BL', 'BR']) { const o = fn(n), f = foot[n]; T.set(f.x + (o[0] || 0), f.y + (o[1] || 0), f.z + (o[2] || 0)); pole.set(0, .12, n[0] === 'F' ? -1 : 1); if (o[4]) T.copy(rig.P[rig.i[n + '1']]).add(a.set(o[0], o[1], o[2]).applyQuaternion(rig.Q[0])); rig.ik(n + '1', n + '2', n + '3', T, o[4] ? pole.applyQuaternion(rig.Q[0]) : pole); const i = rig.i[n + '3']; rig.Q[i].copy(o[4] ? rig.Q[0] : q.identity()).multiply(q2.setFromEuler(_e.set(o[3] || 0, 0, 0))); } };
+  // one foot through a stride: on the ground it slides back, in the air it swings forward
+  const step = (p, duty, st, lift) => { p = ((p % 1) + 1) % 1; if (p < duty) return [0, 0, mix(st, -st, p / duty), 0]; const w = (p - duty) / (1 - duty); return [0, lift * S(w * Math.PI), mix(-st, st, sm(0, 1, w)), .9 * S(w * Math.PI) * (1 - w * .6)]; };
+  const st = k.stride, B = k.bounce;
+  const F = {
+    idle(p) { const s = S(p * TAU), s2 = S(p * TAU + 1.3); rig.fk([0, -.02 * leg + .012 * s, 0], { chest: [.02 * s, 0, 0], neck: [.1 + .04 * s2, .05 * s, 0], head: [.12 - .03 * s, .1 * s2, .03 * s], jaw: [.08 + .05 * s, 0, 0], tail1: [.1, .16 * s2, 0], tail2: [.05, .2 * s, 0] }); legs(() => [0, 0, 0]); },
+    trot(p) { const s = S(p * TAU * 2); rig.fk([0, -.05 * leg + .025 * s, 0], { root: [0, .03 * S(p * TAU), .03 * S(p * TAU)], chest: [.03 * s, -.05 * S(p * TAU), 0], neck: [.28 + .03 * s, .04 * S(p * TAU), 0], head: [-.1, 0, 0], jaw: [.1, 0, 0], tail1: [.1, .15 * S(p * TAU), 0], tail2: [0, .2 * S(p * TAU - 1), 0] }); legs(n => step(p + (n === 'FL' || n === 'BR' ? 0 : .5) + (n[0] === 'B' ? .04 : 0), .58, st * .5, leg * .2)); },
+    run(p, low = 0) { const s = S(p * TAU), c2 = C(p * TAU); rig.fk([0, (.055 * c2 * B - .06) * leg - low * .08 * leg, 0], { root: [.15 * s * B, 0, .02 * s], spine: [-.2 * s * B, 0, 0], chest: [-.1 * s * B, 0, 0], neck: [.34 + .16 * s + low * .75, 0, 0], head: [-.22 - .1 * s + low * .25, 0, 0], jaw: [.22 + .1 * s, 0, 0], tail1: [.35 + .25 * s, .1 * c2, 0], tail2: [.1 + .3 * S(p * TAU - 1), 0, 0] }); legs(n => step(p + { FL: .02, FR: .14, BL: .53, BR: .64 }[n], .36, st, leg * .3)); },
+    charge(p) { F.run(p, 1); },
+    brace(p) { const s = S(p * TAU), w = S(p * TAU * 2); rig.fk([0, -.1 * leg + .01 * w, -.06 * leg], { root: [-.04, 0, .015 * w], chest: [.1, 0, 0], neck: [.72 + .06 * s, .05 * w, 0], head: [.42 + .05 * s, 0, .05 * w], jaw: [.12, 0, 0], tail1: [-.3, .2 * w, 0], tail2: [0, .2 * w, 0] }); legs(n => n === 'FL' ? [0, leg * .12 * Math.max(0, s), .14 * leg * C(p * TAU) + .08, .5 * Math.max(0, s)] : [0, 0, n[0] === 'B' ? -.1 : .06]); },
+    attack(p) { const w = sm(0, .34, p) * (1 - sm(.36, .52, p)), h = sm(.36, .52, p) * (1 - sm(.62, 1, p)), o = Math.max(w * .4, sm(.34, .46, p) * (1 - sm(.52, .6, p))); rig.fk([0, (-.17 * w + .06 * h) * leg, (-.2 * w + .32 * h) * leg], { root: [-.12 * w + .06 * h, 0, 0], spine: [.1 * w - .08 * h, 0, 0], chest: [.16 * w - .2 * h, 0, 0], neck: [-.25 * w + .5 * h, 0, 0], head: [.05 - .15 * w + .1 * h, 0, .25 * h * S(p * 30)], jaw: [.15 + .75 * o, 0, 0], tail1: [-.2 * w + .4 * h, 0, 0], tail2: [.1, 0, 0] }); legs(n => n[0] === 'F' ? [0, leg * .2 * S(sm(.34, .56, p) * Math.PI), .38 * h * leg, .4 * h] : [0, 0, -.05 * w]); },
+    hit(p) { const h = S(Math.sqrt(p) * Math.PI); rig.fk([0, -.08 * h * leg, -.1 * h * leg], { root: [-.08 * h, .12 * h, .1 * h], chest: [-.1 * h, .1 * h, 0], neck: [-.3 * h, .35 * h, .1 * h], head: [-.2 * h, .3 * h, 0], jaw: [.4 * h, 0, 0], tail1: [-.3 * h, 0, 0] }); legs(() => [0, 0, 0]); },
+    held(p) { const s = S(p * TAU), w = S(p * TAU * 2 + .6); rig.fk([.02 * w, (-.26 + .03 * s) * leg, 0], { root: [.04 * s, .05 * w, .09 * s], chest: [-.04, .06 * s, .05 * w], neck: [-.25 + .12 * w, .3 * s, .1 * w], head: [-.3 + .1 * s, .18 * w, .15 * s], jaw: [.45 + .15 * w, 0, 0], tail1: [-.2, .3 * w, 0], tail2: [0, .4 * s, 0] }); legs(n => [n[1] === 'L' ? .06 : -.06, 0, n[0] === 'F' ? .12 : -.12]); },
+    fly(p) { const s = S(p * TAU); rig.fk([0, 0, 0], { root: [0, 0, 0], spine: [-.2, 0, .1 * s], chest: [-.15, .1, 0], neck: [-.45, .2 * s, 0], head: [-.35, 0, .2 * s], jaw: [.6, 0, 0], tail1: [-.5, .2 * s, 0], tail2: [-.3, 0, 0] }); legs(n => [(n[1] === 'L' ? .1 : -.1), -leg * (.62 + .1 * S(p * TAU + n.charCodeAt(0))), (n[0] === 'F' ? .32 : -.32) * leg, .7, 1]); },
+    death(p) { const h = sm(0, .55, p), r = sm(.1, .7, p), bn = S(sm(.6, 1, p) * Math.PI) * .04; rig.fk([.25 * r * leg, (-.66 * r + bn) * leg, 0], { root: [0, .1 * r, 1.45 * r], spine: [.1 * r, 0, 0], chest: [.1 * h, .1 * r, 0], neck: [-.2 * h + .35 * r, .1 * r, .1 * r], head: [.2 * r, 0, .15 * r], jaw: [.4, 0, 0], tail1: [.1, 0, .1], tail2: [.1, 0, 0] }); legs(n => { const cu = .62 - .12 * r; return [(n[1] === 'L' ? .04 : -.04), -leg * cu, (n[0] === 'F' ? .22 : -.2) * leg * (1 + .3 * S(n.charCodeAt(1))), .6, 1]; }); },
+    rise(p) { const u = sm(0, .8, p), sh = S(p * 40) * (1 - p) * .1; rig.fk([0, -.3 * (1 - u) * leg, 0], { root: [-.35 * (1 - u), 0, sh], chest: [-.2 * (1 - u), sh, 0], neck: [-.3 + .4 * u, 0, sh], head: [-.3 * (1 - u), 0, sh * 2], jaw: [.7 * (1 - u) + .1, 0, 0], tail1: [-.2, 0, 0] }); legs(n => [0, n[0] === 'F' ? .3 * leg * (1 - u) : 0, n[0] === 'F' ? .15 * (1 - u) : 0]); },
+  };
+  for (const [name, n] of Object.entries(CLIPS)) { start[name] = row; const loop = ['idle', 'trot', 'run', 'charge', 'brace', 'held', 'fly'].includes(name); for (let f = 0; f < n; f++) { F[name](loop ? f / n : f / (n - 1)); rig.write(data, row * rig.n * 12); row++; } }
+  const tex = new THREE.DataTexture(data, rig.n * 3, total, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true; return { tex, start, rig };
+}

@@ -1,0 +1,13 @@
+// Hand-drawn icons, one line style: blade strokes that swell in the middle.
+const s = (d, o = '') => `<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" ${o}>${d}</svg>`;
+export const ICON = {
+  cut: s('<path d="M7 41c9-6 20-17 29-34 2 14-8 29-25 36z"/><path d="M41 41C32 35 27 30 22 23l-3 4c5 6 11 12 18 16z" opacity=".75"/><path d="M12 7c2 6 5 11 9 16l3-4C20 15 16 11 12 7z" opacity=".75"/>'),
+  step: s('<path d="M4 32c11 1 21-3 30-13l-6-2 16-8-3 17-4-5C28 33 16 38 4 32z"/><path d="M5 22c7 0 13-2 18-6-5 1-11 1-18 6zM10 14c4 0 8-1 11-4-4 0-7 1-11 4z" opacity=".7"/>'),
+  turn: s('<path d="M24 5c12 0 20 9 19 20-1-8-8-14-17-14-3 0-6 1-9 3 1-5 4-9 7-9z"/><path d="M41 32c-5 11-17 14-27 8 8 2 16-2 20-10 1-3 2-6 1-9 4 3 7 7 6 11z"/><path d="M7 33C0 23 4 12 14 7 8 12 7 21 12 29c2 2 4 4 7 5-5 2-10 2-12-1z"/><circle cx="24" cy="24" r="3.4"/>'),
+  snare: s('<path d="M23 43c-1-13-1-24 2-38 3 14 4 25 2 38z"/><path d="M15 43C9 35 7 26 9 15c5 9 8 18 11 28zM34 43c6-7 9-15 8-26-6 8-9 16-12 26z"/><path d="M4 43c0-5-1-9-2-13 5 4 7 8 8 13zM40 43c1-5 3-9 6-12 0 5-1 9-2 12z" opacity=".7"/>'),
+  bloom: s('<path d="M24 25c-7-5-8-13 0-21 8 8 7 16 0 21z"/><path d="M26 25c3-8 10-11 19-6-4 9-11 12-19 6zM22 25C19 17 12 14 3 19c4 9 11 12 19 6z"/><path d="M26 27c8 0 13 6 11 16-10 0-14-7-11-16zM22 27c-8 0-13 6-11 16 10 0 14-7 11-16z" opacity=".85"/>'),
+  pause: s('<path d="M15 9l5 1-1 29-5-1zM29 10l5-1 1 29-5 1z"/>'), gear: s('<path d="M24 14a10 10 0 100 20 10 10 0 000-20zm0 6a4 4 0 110 8 4 4 0 010-8z" fill-rule="evenodd"/><path d="M22 3h4l1 9h-6zM22 45h4l1-9h-6zM3 22v4l9 1v-6zM45 22v4l-9 1v-6zM9 6l-3 3 6 7 4-4zM39 42l3-3-6-7-4 4zM6 39l3 3 7-6-4-4zM42 9l-3-3-7 6 4 4z"/>'),
+};
+const half = 'M200 128C196 104 176 92 150 88C118 83 92 70 78 44M150 88C142 66 142 44 152 20M112 74C100 56 98 38 104 16M78 44C74 32 74 22 80 8M78 44C62 42 48 32 40 16M176 94C178 76 184 62 194 48';
+export const ANTLERS = `<svg class="antlers" viewBox="0 0 400 132" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">${[half, half].map((d, i) => `<g ${i ? 'transform="matrix(-1 0 0 1 400 0)"' : ''}>${d.split('M').filter(Boolean).map((p, j) => `<path pathLength="1" style="--d:${.25 + j * .22}s" stroke-width="${j ? 5.5 - j * .35 : 8}" d="M${p}"/>`).join('')}</g>`).join('')}</svg>`;
+export const BRIAR = `<svg viewBox="0 0 260 26" preserveAspectRatio="none" aria-hidden="true"><path d="M2 15C30 8 52 19 82 13S140 8 168 14 226 17 258 11L258 15C228 23 198 22 168 20S112 18 84 19 32 22 2 18z"/><path d="M34 12l5-11 4 12zM78 19l8 7 1-9zM121 12l8-11 1 11zM163 19l9 7-1-8zM206 16l8-12 1 13z"/></svg>`;
