@@ -31,3 +31,12 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - `stoat` in `beasts.js`: `dive`, `under`, `burst`. While buried it has `hid` (and `far`), so it can't be drawn, targeted or hit, but still counts as awake. The Rootsnare pulls it out. `token()` limits how many dig at once.
 - `mother`, the Hoarmother: `rift` (three lanes), `gale` (a cone that stops turning before it blows, at most five bites) and falling ice. `LORD(kind)` is true for both great lords.
 - Winning an ice road raises `char.off`, so the depth goes up and the wood's story waits where it was.
+
+## 0.8.0: the Bellwarden
+
+- **Maud can lead** (`src/bellwarden.js`). Once she has been met she can be chosen on the title or from the menu in Lanternrest, and always in Free Play. `game.cast()` swaps the two bodies: whoever does not lead walks beside the leader. Level, gear and story are shared; each has their own three tree shapes (`char.alt`).
+- **Her skills** sit in the same five places as his, so every relic and tree power works for both: Church bell, Shoulder In, Long Swing, Steeplefall, Last Toll. Blows land when the bell reaches a beast, not all at once.
+- **Words**: `words()` retells names and texts for her; `SAY` holds the sentences where changing a word is not enough.
+- **Voices**: `tale.here()` keeps a line quiet when the one who says it is not in the land.
+- **Model**: `tools/friend.py` draws body, head, mantle and bell apart, four of each by rarity. The face is a second, finer mesh laid into the head.
+- The opening and the ending are always Wystan's.
