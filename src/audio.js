@@ -18,7 +18,7 @@ export class Audio {
     const [at, len] = list[Math.floor(Math.random() * list.length)], s = C.createBufferSource(), g = C.createGain(), p = C.createStereoPanner(); s.buffer = this.sheet; s.playbackRate.value = n === 'horn' || n === 'win' || n === 'rare' ? 1 : .93 + Math.random() * .14; g.gain.value = vol; p.pan.value = pan * .7; s.connect(g); g.connect(p); p.connect(this.fx); s.onended = () => this.live[n]--; s.start(now, at, len); if (n === 'bloom' || n === 'roar') this.duck = 1;
   }
   update(dt, intensity, mode) { // mode: title, fight, quiet
-    if (!this.gc) return; const want = mode === 'fight' ? Math.min(1, intensity * 1.6) : 0; this.level += (want - this.level) * Math.min(1, dt * (want > this.level ? 1.4 : .5)); this.duck = Math.max(0, this.duck - dt * .9); const d = 1 - .55 * this.duck, q = mode === 'quiet' ? .5 : 1; this.gc.gain.value = (1 - .45 * this.level) * d * q; this.gw.gain.value = this.level * 1.15 * d * q;
+    if (!this.gc) return; const want = mode === 'fight' ? Math.min(1, intensity * 1.6) : 0; this.level += (want - this.level) * Math.min(1, dt * (want > this.level ? 1.4 : .5)); this.duck = Math.max(0, this.duck - dt * .9); const d = 1 - .55 * this.duck, q = mode === 'quiet' ? .5 : 1; this.gc.gain.value = (1 - .45 * this.level) * d * q; this.gw.gain.value = this.level * 1.6 * d * q;
   }
   hush(on) { if (this.ctx) on ? this.ctx.suspend() : this.ctx.resume(); }
 }

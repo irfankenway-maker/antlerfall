@@ -13,7 +13,7 @@ export function noiseTexture(S = 256) { // tiling: r = soft noise, g = fine nois
   const layer = (n, s, u, v) => { const a = lat.c[s + ':' + n] ||= lat(n, s * 7919 + 13), x = u * n, y = v * n, i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); const A = (p, q) => a[((q % n + n) % n) * n + (p % n + n) % n]; return (A(i, j) * (1 - f) + A(i + 1, j) * f) * (1 - g) + (A(i, j + 1) * (1 - f) + A(i + 1, j + 1) * f) * g; };
   lat.c = {};
   const fb = (s, n, u, v, o = 4) => { let r = 0, a = .5, t = 0; for (let i = 0; i < o; i++) { r += a * layer(n << i, s + i, u, v); t += a; a *= .5; } return r / t; };
-  const pts = []; let sd = 5; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647; const C = 9; for (let i = 0; i < C * C; i++) pts.push([rnd(), rnd()]);
+  const pts = []; let sd = 5; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647; const C = 9; for (let i = 0; i < C * C; i++) pts.push([.12 + .76 * rnd(), .12 + .76 * rnd()]);
   const d = new Uint8Array(S * S * 4);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const u = x / S, v = y / S, k = (y * S + x) * 4; let m1 = 9, m2 = 9; const ci = Math.floor(u * C), cj = Math.floor(v * C);
@@ -27,11 +27,11 @@ uniform vec3 uMoonDir,uMoon,uSky,uGnd,uRim,uFog,uFogHi,uEye,uFocus; uniform floa
 uniform highp sampler2DShadow uShadow; uniform mat4 uShadowM; uniform sampler2D uNoise;
 float shadowAt(vec3 w, vec3 n){
   vec4 s = uShadowM*vec4(w+n*.05,1.); vec3 c=s.xyz*.5+.5; if(c.x<.01||c.y<.01||c.x>.99||c.y>.99||c.z>1.) return 1.;
-  c.z-=.0012; vec2 t=1./vec2(textureSize(uShadow,0));
+  c.z-=.0012; float can=mix(.3,1.12,smoothstep(.36,.62,texture2D(uNoise,(w.xz-uMoonDir.xz/uMoonDir.y*w.y)*.027+vec2(uTime*.0006,.13)).r)); vec2 t=1./vec2(textureSize(uShadow,0));
   #ifdef SOFT
-  return (texture(uShadow,c+vec3(t*vec2(-.9,-.4),0.))+texture(uShadow,c+vec3(t*vec2(.4,-.9),0.))+texture(uShadow,c+vec3(t*vec2(.9,.4),0.))+texture(uShadow,c+vec3(t*vec2(-.4,.9),0.)))*.25;
+  return (texture(uShadow,c+vec3(t*vec2(-.9,-.4),0.))+texture(uShadow,c+vec3(t*vec2(.4,-.9),0.))+texture(uShadow,c+vec3(t*vec2(.9,.4),0.))+texture(uShadow,c+vec3(t*vec2(-.4,.9),0.)))*.25*can;
   #else
-  return texture(uShadow,c);
+  return texture(uShadow,c)*can;
   #endif
 }
 vec3 applyFog(vec3 c, vec3 w){
@@ -84,7 +84,7 @@ export function material(kind, o = {}) {
       #endif
       float sh=shadowAt(vP,n); vec3 c=light(vP,n,alb,ao,gl,uRimK,sh); c+=pow(vC.rgb,vec3(2.2))*em*uGlow*3.2;
       #ifdef CROWD
-      float vein=smoothstep(.62,.7,texture2D(uNoise,uv*1.1+.37).b<.13?1.:0.); c+=vec3(2.6,.13,.2)*vI.y*(vein*.9+.10+pow(1.-max(dot(n,normalize(uEye-vP)),0.),2.)*.9); c=mix(c,vec3(2.4,1.9,1.7),vI.x);
+      float vein=smoothstep(.62,.7,texture2D(uNoise,uv*1.1+.37).b<.13?1.:0.); c+=vec3(2.6,.13,.2)*vI.y*(vein*.9+.10+pow(1.-max(dot(n,normalize(uEye-vP)),0.),2.)*.9); c=mix(c,vec3(1.5,.62,.5),vI.x);
       #endif
       c=mix(c,vec3(2.6,.5,.4),uFlash);
       if(uGhost>0.){ float f=pow(1.-max(dot(n,normalize(uEye-vP)),0.),1.6); gl_FragColor=vec4((vec3(1.9,.13,.2)*f+vec3(.16,.01,.02))*uGhost,uGhost*.25*f); return; }

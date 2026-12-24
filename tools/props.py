@@ -1,8 +1,8 @@
 """The drowned forest: trees, roots, castle ruins, lantern boat, rocks."""
 import numpy as np
 from sdf import Model, noise, fbm, rot, hexc
-BK, BK2, MOSS, ST, ST2, WD = '#3a332c', '#2a2622', '#46602f', '#666c6c', '#4d5456', '#5a4028'
-def mossy(amount=.9, edge=.25, col='#4c6a33', f=1.6, low=None):
+BK, BK2, MOSS, ST, ST2, WD = '#3a332c', '#2a2622', '#434f38', '#666c6c', '#4d5456', '#5a4028'
+def mossy(amount=.9, edge=.25, col='#49553a', f=1.6, low=None):
     def paint(v, n, c, e, g, ao):
         mo = np.clip((n[:, 1] - edge + .8 * fbm(v, f)) * 2.4, 0, 1) * amount * (e < .1)
         c = c * (1 - mo[:, None]) + np.array(hexc(col)) * (.8 + .5 * noise(v, 5)[:, None]) * mo[:, None]
@@ -86,7 +86,7 @@ def post():
 def rock(seed=3):
     rng = np.random.default_rng(seed); m = Model(.12)
     for i in range(6): m.box((rng.uniform(-.5, .5), rng.uniform(0, .45), rng.uniform(-.5, .5)), tuple(rng.uniform(.28, .62, 3)), ST2 if i % 2 else ST, None, .1, R=rot(*rng.uniform(-1, 1, 3)), r=.08)
-    m.disp = lambda P: .07 * fbm(P, 1.9); m.paint = mossy(.95, .15); return m
+    m.disp = lambda P: .07 * fbm(P, 1.9) + .03 * fbm(P + 5, 5); m.paint = mossy(.6, .4); return m
 def stump():
     rng = np.random.default_rng(4); m = Model(.15); m.cone((0, -.3, 0), (0, .95, 0), .72, .55, BK, None); m.ell((0, 1.1, 0), (.42, .22, .42), '#6d5638', None, .05, cut=True)
     for i in range(8):
