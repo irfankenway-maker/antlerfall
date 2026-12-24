@@ -15,13 +15,15 @@ const BEATS = [
 ];
 // what the two lords of the gate say, by how far the story is; four more pairs go round for ever
 const LORDS = { herald: [['a8 a9', 'a10 a11'], ['c4 c5', 'c6'], ['e4 e5', 'e6'], ['g11', 'g12'], ['g13', 'g14'], ['g22', 'g23'], ['g24', 'g25']], king: [['b6 b7', 'b9 b8+'], ['d5 d6', 'd7'], ['f4 f5', 'f6 f7'], ['g9', 'g10'], ['g15', 'g16'], ['g17', 'g18'], ['g19 g20', 'g21']], mother: [['i4 i5+', 'i6 i7+'], ['i8+ i9', 'i10'], ['i11', 'i12+ i13']] };
+const HIS = ['m_b2', 'm_b3', 'm_f4', 'm_h3', 'm_r2']; // things Maud says to Wystan when he is the one in front
 export class Tale {
   constructor(o) { Object.assign(this, o); this.q = []; this.now = null; this.gap = 0; this.tick = 0; this.wait = {}; this.calm = 9; this.idle = 0; }
   get g() { return this.game; }
   friend() { return this.g.friend?.on; }
+  here(w) { return w === 'maud' ? this.g.maud || this.friend() : w === 'wystan' ? !this.g.maud || this.friend() : true; } // is the one who says it in the land at all
   // ---- speaking
-  say(list, { end, on, ...o } = {}) { const L = list.split(' ').map(s => [s.replace('+', ''), s.endsWith('+')]).filter(([, f]) => !f || this.friend()).map(([i]) => ({ i, ...o })); if (!L.length) return; L[0].on = on; L[L.length - 1].end = end; if (o.now) this.hush(); this.q = this.q.filter(l => !l.bark); this.q.push(...L); for (const l of L) this.audio.fetch(url(l.i)); }
-  bark(set, p = .5, gap = 16) { const g = this.g, n = this.time; if (set[0] === 'm' && !this.friend() || g.state !== 'play' || this.now || this.q.length || n < (this.wait.any || 0) || n < (this.wait[set] || 0) || Math.random() > p) return; const L = Object.keys(LINES).filter(k => k.startsWith(set) && k !== this.last && (k !== 'm_h2' || g.village.g_ > .55)); const i = L[Math.floor(Math.random() * L.length)]; if (!i) return; this.last = i; this.wait.any = n + gap * .5; this.wait[set] = n + gap * 2; this.q.push({ i, bark: 1 }); }
+  say(list, { end, on, ...o } = {}) { const L = list.split(' ').map(s => [s.replace('+', ''), s.endsWith('+')]).filter(([i, f]) => this.here(who(i)) || !f && who(i) !== 'wystan').map(([i]) => ({ i, ...o })); if (!L.length) { end?.(); return; } L[0].on = on; L[L.length - 1].end = end; if (o.now) this.hush(); this.q = this.q.filter(l => !l.bark); this.q.push(...L); for (const l of L) this.audio.fetch(url(l.i)); }
+  bark(set, p = .5, gap = 16) { const g = this.g, n = this.time; if (!this.here({ m: 'maud', v: 'wystan' }[set[0]]) || g.state !== 'play' || this.now || this.q.length || n < (this.wait.any || 0) || n < (this.wait[set] || 0) || Math.random() > p) return; const L = Object.keys(LINES).filter(k => k.startsWith(set) && k !== this.last && !(g.maud && HIS.includes(k)) && (k !== 'm_h2' || g.village.g_ > .55)); const i = L[Math.floor(Math.random() * L.length)]; if (!i) return; this.last = i; this.wait.any = n + gap * .5; this.wait[set] = n + gap * 2; this.q.push({ i, bark: 1 }); }
   hush() { this.q.length = 0; this.replay = 0; this.aside = null; this.stop(); }
   next() { const l = this.now; if (!l) return; this.stop(); this.gap = .12; l.end?.(); } // on to the next line
   stop() { const l = this.now; this.now = null; l?.v?.stop(); this.ui.speech(null); }
@@ -36,11 +38,11 @@ export class Tale {
   // ---- what has happened
   told(k) { const c = this.g.char; c.told ||= []; if (c.told.includes(k)) return true; c.told.push(k); return false; }
   open() { return this.heard('o1'); } // a hunt from before the story keeps quiet until the next one begins
-  warm() { this.cold ??= Object.keys(LINES).filter(k => /^[mwt]_/.test(k)); const k = this.cold.pop(); if (k) this.audio.fetch(url(k)); } // short calls are fetched early, one by one
+  warm() { this.cold ??= Object.keys(LINES).filter(k => /^[mwtv]_/.test(k)); const k = this.cold.pop(); if (k) this.audio.fetch(url(k)); } // short calls are fetched early, one by one
   heard(k) { return !!this.g.char.told?.includes(k); }
   look() {
-    const g = this.g, h = g.hero, run = g.run; if (!run || h.dead || g.scene) return; if (g.clock > 6) this.warm(); if (run.home) return; const awake = g.foes.some(f => !f.dead && (!f.far || f.hid) && f.state !== 'sleep'); this.calm = awake ? 0 : this.calm + .25; if (awake && !this.was && this.calm === 0) this.bark('m_f', .4, 26); this.was = awake; if (run.hall) { if (awake) { this.idle = 0; if (h.hp < h.max * .3) this.bark('m_l', .5, 20); return; } if (this.now || this.q.length || this.calm < 1.5 || !this.open()) return; const k = g.glade === 0 && 'u3 u4+' || g.glade === 1 && 'u8+ u9', id = k && k.split(' ')[0]; if (k && !this.heard(id)) { this.told(id); this.say(k); g.keep(); } return; }
-    if (awake || this.now || this.q.length) { if (awake) this.idle = 0; if (awake && h.hp < h.max * .3) this.bark('m_l', .5, 20); return; } if (this.calm < 1 || !this.open()) return;
+    const g = this.g, h = g.hero, run = g.run; if (!run || h.dead || g.scene) return; if (g.clock > 6) this.warm(); if (run.home) return; const awake = g.foes.some(f => !f.dead && (!f.far || f.hid) && f.state !== 'sleep'); this.calm = awake ? 0 : this.calm + .25; if (awake && !this.was && this.calm === 0) this.bark('m_f', .4, 26); this.was = awake; if (run.hall) { if (awake) { this.idle = 0; if (h.hp < h.max * .3) this.bark(g.maud ? 'v_l' : 'm_l', .5, 20); return; } if (this.now || this.q.length || this.calm < 1.5 || !this.open()) return; const k = g.glade === 0 && 'u3 u4+' || g.glade === 1 && 'u8+ u9', id = k && k.split(' ')[0]; if (k && !this.heard(id)) { this.told(id); this.say(k); g.keep(); } return; }
+    if (awake || this.now || this.q.length) { if (awake) this.idle = 0; if (awake && h.hp < h.max * .3) this.bark(g.maud ? 'v_l' : 'm_l', .5, 20); return; } if (this.calm < 1 || !this.open()) return;
     const ch = g.char.story || 1, F = this.friend(); if (land.ice) { const k = g.clock > 3 && !this.heard('i1') ? 'i1 i2+' : g.glade === 4 && F && !this.heard('i14') ? 'i14 i15' : 0; if (k) { this.told(k.split(' ')[0]); this.say(k); g.keep(); return; } } else for (const [c, when, n, lines, f] of BEATS) { const k = lines.split(' ')[0]; if (c !== ch && !(when === 'met') || f && !F || this.heard(k)) continue; const ok = when === 'start' ? g.clock > 3 : when === 'met' ? F && this.calm > 1.2 : when === 'at' ? g.glade === n : g.glade === n && !g.foes.some(q => !q.dead && q.pack >= 0 && g.packs[q.pack].g === n && !g.packs[q.pack].tight); if (!ok) continue; this.told(k); this.say(lines); g.keep(); return; }
     if (F && (this.idle += .25) > 28) { this.idle = 0; this.bark('m_w', .8, 40); }
   }
