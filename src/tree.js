@@ -32,7 +32,7 @@ const TRUNK = [
   ['deepcup', 'Deep Cup', 1, () => 'You carry two more draughts of red water.'], ['again', 'Not Yet', 1, () => 'Once in every land, a killing blow leaves you standing with half your life.'],
   ['root', 'The Deep Root', 99, n => `Everything you do hits ${2 * n}% harder. It has no end.`, n => ({ dmg: 2 * n })],
 ];
-export const NODES = {}, LIMBS = Object.keys(L);
+export const NODES = {}, LIMB = L, LIMBS = Object.keys(L);
 // where they grow: x 0..1 across, y 0 (ground) .. 1 (crown)
 LIMBS.forEach((k, i) => { const cx = .125 + i * .1875, lean = (i - 2) * .006, dip = -.045 * Math.abs(i - 2), at = [[0, .3], [-.044, .49], [.044, .49], [-.046, .695], [.046, .695], [0, .9]], from = [[], [0], [0], [1, 2], [1, 2], [3, 4]]; L[k][1].forEach(([id, name, max, text, add], j) => { NODES[id] = { id, limb: k, name, max, text, add, power: !add, x: cx + at[j][0] + lean * j, y: at[j][1] + dip, from: from[j].map(q => L[k][1][q][0]) }; }); });
 TRUNK.forEach(([id, name, max, text, add], j) => { NODES[id] = { id, limb: 'trunk', name, max, text, add, power: !add, x: [.2, .35, .65, .8, .94, .06, .5][j], y: [.1, .07, .07, .1, .1, .1, .04][j], from: [] }; });

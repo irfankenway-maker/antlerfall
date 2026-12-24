@@ -34,6 +34,7 @@ const past = (a, b, k) => { const r = new Float32Array(LEN); for (let i = 0; i <
 export const CLIP = { // the blades touch exactly when the blow counts, hold, overshoot, settle
   a1: { d: .34, f: keyed([[0, P(F)], [.27, A1a, 'out'], [.425, A1b, 'in'], [.5, A1b], [.68, A1o, 'out'], [1, A1b]]) }, a2: { d: .32, f: keyed([[0, A1b], [.27, A2a, 'out'], [.425, A2b, 'in'], [.5, A2b], [.68, A2o, 'out'], [1, A2b]]) }, a3: { d: .52, f: keyed([[0, A2b], [.26, A3a, 'out'], [.42, A3a], [.518, A3b, 'in'], [.6, A3b], [.74, A3o, 'out'], [1, A3b]]) },
   dash: { d: .24, f: keyed([[0, DA], [1, DA]]) }, spin: { d: .8, f: keyed([[0, SPa], [1, SPa]]) }, snare: { d: .5, f: keyed([[0, P(F)], [.36, SNa, 'out'], [.56, SNb, 'in'], [1, SNb]]) }, bloom: { d: .62, f: keyed([[0, P(F)], [.36, BLa, 'out'], [.54, BLb, 'in'], [1, BLb]]) },
+  swing: { d: .95, f: keyed([[0, P(F)], [.2, SPa, 'out'], [.82, SPa], [1, P(F)]]) }, slam: { d: 1.15, f: keyed([[0, P(F)], [.36, A3a, 'out'], [.44, A3a], [.56, A3b, 'in'], [.8, A3b], [1, P(F)]]) }, leap: { d: .95, f: keyed([[0, A3a], [.6, A3a], [.74, A3b, 'in'], [1, A3b]]) }, kneel: { d: 1, f: keyed([[0, P(F)], [.45, DEa, 'in'], [.6, DEa], [1, P(F)]]) },
   wake: { d: 4, f: keyed([[0, LY], [.04, LYb], [.3, PU], [.4, PU], [.62, DEa], [.74, DEa], [1, P(F)]]) }, hit: { d: .3, f: keyed([[0, HI], [1, P(F)]]) }, dead: { d: 1.3, f: keyed([[0, HI], [.4, DEa], [.55, DEa], [.9, DEb, 'in'], [1, DEb]]) },
 };
 function idle(t, base = ID) { const s = S(t * 2.2); lerp(T, base, base, 0); T[OFF.hip + 1] += .012 * s; T[OFF.rc] += .025 * s; T[OFF.hL + 1] += .012 * s; T[OFF.hR + 1] += .014 * S(t * 2.2 + .5); T[OFF.rn + 1] += .12 * S(t * .7); return T; }
@@ -56,7 +57,7 @@ export class Body { // a skeleton, its poses and its feet on the ground
   set(pos, yaw) { this.root.position.copy(pos); this.root.rotation.y = yaw; this.yaw = yaw; }
   update(dt, t, speed, dir, spinYaw = 0) { // speed 0..1
     this.sp += (speed - this.sp) * Math.min(1, dt * 14); this.ph += dt * 2.15 * (.55 + .45 * this.sp) * (this.sp > .05 ? 1 : 0); this.dir ??= 0; let dd = ((dir - this.dir + Math.PI * 3) % TAU) - Math.PI; this.dir += dd * Math.min(1, dt * 12);
-    let p; if (this.clip) { this.ct += dt; p = this.clips[this.clip].f(Math.min(1, this.ct / this.cd)); if (this.sp > .1 && this.clip === 'spin') { T2.set(p); const r = run(this.ph, this.sp, this.dir - spinYaw); T2.set(r.subarray(OFF.fL), OFF.fL); p = T2; } if (this.clip !== 'dead' && this.ct > this.cd) this.stop(); }
+    let p; if (this.clip) { this.ct += dt; p = this.clips[this.clip].f(Math.min(1, this.ct / this.cd)); if (this.sp > .1 && (this.clip === 'spin' || this.clip === 'ram')) { T2.set(p); const r = run(this.ph, this.sp, this.dir - spinYaw); T2.set(r.subarray(OFF.fL), OFF.fL); p = T2; } if (this.clip !== 'dead' && this.ct > this.cd) this.stop(); }
     if (!this.clip) { T2.set(idle(t, this.idle_)); p = this.sp > .02 ? lerp(T, T2, run(this.ph, this.sp, this.dir, this.run_), Math.min(1, this.sp * 1.4)) : T2; }
     this.blend = Math.min(1, this.blend + dt * (this.br || 10)); const k = this.blend * this.blend * (3 - 2 * this.blend); lerp(this.cur, this.from, p, k); if (this.blend < 1 && !this.clip) { /* keep easing out of the last action */ }
     this.apply(spinYaw);
@@ -75,9 +76,11 @@ export class Body { // a skeleton, its poses and its feet on the ground
 export class HeroBody extends Body {
   constructor(scene, pack, ghost = false) {
     super(scene, pack.hero, { ghost }); this.mat.uniforms.uEdge.value.setRGB(.36, .46, .46); this.bm = material('plain', { detail: .3, dscale: 1.4, rim: 1.2, ghost });
-    this.pack = pack; this.parts = ['hood0', 'coat0'].map(n => new THREE.Mesh(pack[n].geo, this.mat)); this.bm.uniforms.uEdge.value.setRGB(1.5, .5, .42); this.root.add(...this.parts); this.bl = ['L', 'R'].map(() => { const b = new THREE.Mesh(pack.blade0.geo, this.bm); b.matrixAutoUpdate = false; b.scale.setScalar(1); this.root.add(b); return b; }); for (const o of [...this.parts, ...this.bl]) { o.frustumCulled = false; o.userData.cast = !ghost; if (ghost) o.renderOrder = 5; }
+    this.who = 'wystan'; this.edge = [.36, .46, .46]; this.bright = 1.5; this.bell = { visible: true }; this.bp = new V(); this.pack = pack; this.parts = ['hood0', 'coat0'].map(n => new THREE.Mesh(pack[n].geo, this.mat)); this.bm.uniforms.uEdge.value.setRGB(1.5, .5, .42); this.root.add(...this.parts); this.bl = ['L', 'R'].map(() => { const b = new THREE.Mesh(pack.blade0.geo, this.bm); b.matrixAutoUpdate = false; b.scale.setScalar(1); this.root.add(b); return b; }); for (const o of [...this.parts, ...this.bl]) { o.frustumCulled = false; o.userData.cast = !ghost; if (ghost) o.renderOrder = 5; }
     if (!ghost) this.makeCloak(scene);
   }
+  show(on) { this.root.visible = this.bell.visible = on; if (this.cloak) this.cloak.visible = on; }
+  chain(dt) { if (dt > 0) this.cloth(dt); } // as a companion he has no bell, only a cloak
   wear(g) { const k = g.blades?.rar || 0; this.look = [g.hood?.rar || 0, g.coat?.rar || 0, k]; this.same(this); const c = [[1.5, .5, .42], [.5, 1.7, 1.5], [2.4, 1.5, .4], [3.2, .35, .5]][k], q = g.coat?.rar || 0; this.bm.uniforms.uEdge.value.setRGB(...c); this.cmat?.uniforms.uTint.value.setRGB(...[[1, 1, 1], [.42, 1.5, 1.35], [1.55, 1.75, .6], [1.45, .45, .5]][q]); }
   same(o) { const [h, c, b] = o.look || [0, 0, 0], P = this.pack; this.parts[0].geometry = P['hood' + h].geo; this.parts[1].geometry = P['coat' + c].geo; for (const m of this.bl) m.geometry = P['blade' + b].geo; } // what he wears is what you see
   makeCloak(scene) {
