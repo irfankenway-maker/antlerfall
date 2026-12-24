@@ -77,7 +77,7 @@ S['chest'] = sat(verb(mix(creak(.7, 38, 8) * 1.1, at(thump(.5, 120, 45, .04, .16
 S['horn'] = verb(mix(.5 * horn(2.0, 110), .4 * horn(2.0, 164.8), .3 * at(horn(1.6, 220), .35)), 2.6, .55)
 def loud(x): # how loud on a phone speaker: nothing under 450 Hz counts
     y = hp(x, 450, 4); w = int(.05 * SR); e = np.sqrt(np.convolve(y ** 2, np.ones(w) / w, 'same').max()); return 20 * np.log10(e + 1e-9)
-TG = dict(gore=-17, crit=-13, level=-15, pick=-24, drop=-22, glint=-14, drink=-20, chest=-17, foot=-30, wade=-28, splash=-23, thud=-25, swing=-22, click=-24, fizzle=-26, heal=-20, bloom=-12, slam=-13, crunch=-13, roar=-13, hit=-15.5, horn=-18, win=-17, rare=-18, take=-17, roots=-15, rot=-15)
+TG = dict(gore=-17, crit=-13, level=-15, pick=-24, drop=-22, glint=-14, drink=-20, chest=-17, foot=-30, wade=-28, splash=-23, thud=-25, swing=-22, click=-24, fizzle=-26, heal=-20, bloom=-12, slam=-13, crunch=-11.5, roar=-13, hit=-18, horn=-18, win=-17, rare=-18, take=-17, roots=-15, rot=-15)
 spr = []; idx = {}; pos = 0
 for n, x in S.items():
     x = np.asarray(x, float); f = int(.004 * SR); x[-f * 3:] *= np.linspace(1, 0, f * 3); x = hp(x, 28); b = n.rstrip('0123456789'); g = 10 ** ((TG.get(b, -19) - loud(x)) / 20); x = x * g; pk = np.abs(x).max(); x = np.tanh(x * 1.0) if pk > .9 else x

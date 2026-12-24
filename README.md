@@ -1,6 +1,6 @@
 # Antlerfall
 
-A dark fantasy action game in real 3D for the phone browser, the Steam Deck and the desktop. Stage 1: one flooded clearing, Wystan the Thornblade, four skills, three kinds of beast, seven hunts and an endless one.
+A dark fantasy action role-playing game in real 3D, seen from above, for the phone browser, the Steam Deck and the desktop. Wystan the Thornblade walks a drowned land of eight glades, wakes sleeping packs and named beasts, levels up, finds gear and relics that change his skills, and goes one depth deeper each time the Old Herald falls.
 
 - `src/` the game (three.js, own renderer, no engine)
 - `tools/` makes every model (`make_beasts.py`, `make_hero.py`, `make_props.py`) and every sound (`sound.py`) from code

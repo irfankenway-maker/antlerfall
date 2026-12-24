@@ -77,7 +77,7 @@ export function material(kind, o = {}) {
     #endif
     void main(){
       #ifdef CUT
-      { vec3 ax=uEye-uFocus; float q=dot(vP-uFocus,ax)/dot(ax,ax); float cd=length(vP-uFocus-ax*clamp(q,0.,1.)); float cu=smoothstep(8.5,4.5,cd)*smoothstep(.03,.10,q)*smoothstep(1.,1.8,vP.y); vec2 z=floor(mod(gl_FragCoord.xy,4.)); float dz=fract(dot(z,vec2(.4375,.6875))+.03); if(cu>dz) discard; }
+      { vec3 ax=uEye-uFocus; float q=dot(vP-uFocus,ax)/dot(ax,ax); float cd=length(vP-uFocus-ax*clamp(q,0.,1.)); float cu=smoothstep(8.5,4.5,cd)*smoothstep(.03,.10,q)*smoothstep(1.,1.8,vP.y); float dz=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); if(cu*1.06>dz) discard; }
       #endif
       vec3 n=normalize(vN); vec3 alb=pow(vC.rgb,vec3(2.2))*uTint; float ao=vC.a, em=vX.x, gl=vX.y;
       vec3 an=abs(n); vec2 uv=an.y>max(an.x,an.z)?vO.xz:(an.x>an.z?vO.zy:vO.xy); vec4 t=texture2D(uNoise,uv*uDS); float dt=t.g*.6+t.a*.4;
@@ -92,7 +92,7 @@ export function material(kind, o = {}) {
       #endif
       float sh=shadowAt(vP,n); vec3 c=light(vP,n,alb,ao,gl,rk,sh); c+=uEdge*pow(1.-max(dot(n,normalize(uEye-vP)),0.),2.4)*(.4+.6*clamp(n.y+.4,0.,1.)); c+=pow(vC.rgb,vec3(2.2))*em*uGlow*3.2;
       #ifdef CROWD
-      float vein=smoothstep(.62,.7,texture2D(uNoise,uv*1.1+.37).b<.13?1.:0.); c+=vec3(2.6,.13,.2)*min(vI.y,1.1)*(vein*.62+.03+pow(1.-max(dot(n,normalize(uEye-vP)),0.),2.)*.5); float hit=max(vI.x,0.), fz=pow(1.-max(dot(n,normalize(uEye-vP)),0.),1.5); c+=vec3(1.7,.95,.75)*hit*(.10+fz*1.1); c+=vec3(3.4,1.75,.35)*vI.w*(fz*fz*.9+em*1.4+smoothstep(.62,1.,vC.r)*.35);
+      float vein=smoothstep(.62,.7,texture2D(uNoise,uv*1.1+.37).b<.13?1.:0.); c+=vec3(2.6,.13,.2)*min(vI.y,1.1)*(vein*.62+.03+pow(1.-max(dot(n,normalize(uEye-vP)),0.),2.)*.5); float hit=max(vI.x,0.), fz=pow(1.-max(dot(n,normalize(uEye-vP)),0.),1.5); c+=vec3(1.25,.5,.36)*hit*(.12+fz*.95); c+=vec3(2.6,.72,.1)*vI.w*(fz*fz*.8+em*.9+smoothstep(.62,1.,vC.r)*.5);
       #endif
       c+=vec3(2.2,.3,.25)*uFlash*pow(1.-max(dot(n,normalize(uEye-vP)),0.),1.3);
       if(uGhost>0.){ float f=pow(1.-max(dot(n,normalize(uEye-vP)),0.),1.6); gl_FragColor=vec4((vec3(1.9,.13,.2)*f+vec3(.16,.01,.02))*uGhost,uGhost*.25*f); return; }

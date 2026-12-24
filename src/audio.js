@@ -13,9 +13,10 @@ export class Audio {
     try { this.sheet = await get(fxUrl); const [calm, war, wood] = await Promise.all([calmUrl, warUrl, woodUrl].map(get)); this.gc = gain(0); this.gw = gain(0); this.go = gain(.5); this.gc.connect(this.mus); this.gw.connect(this.mus); this.go.connect(this.fx); const t = C.currentTime + .05; loop(calm, this.gc).start(t); loop(war, this.gw).start(t); loop(wood, this.go).start(t); } catch (e) { console.warn('sound', e); }
   }
   volume() { if (this.ctx) { this.fx.gain.value = this.s.sound * 1.5; this.mus.gain.value = this.s.music * .75; } }
-  play(n, vol = 1, pan = 0) {
+  dip() { if (this.ctx) { const g = this.mus.gain, t = this.ctx.currentTime, v = this.s.music * .75; g.cancelScheduledValues(t); g.setValueAtTime(v * .55, t); g.linearRampToValueAtTime(v, t + .3); } }
+  play(n, vol = 1, pan = 0, rate = 1) {
     const C = this.ctx; if (!this.sheet || C.state !== 'running' || !this.s.sound) return; const list = index[n]; if (!list) return; const now = C.currentTime; if ((this.live[n] || 0) >= (LIMIT[n] || 2) || now - (this.last[n] || 0) < .028) return; this.last[n] = now; this.live[n] = (this.live[n] || 0) + 1;
-    const [at, len] = list[Math.floor(Math.random() * list.length)], s = C.createBufferSource(), g = C.createGain(), p = C.createStereoPanner(); s.buffer = this.sheet; s.playbackRate.value = n === 'horn' || n === 'win' || n === 'rare' ? 1 : .93 + Math.random() * .14; g.gain.value = vol; p.pan.value = pan * .7; s.connect(g); g.connect(p); p.connect(this.fx); s.onended = () => this.live[n]--; s.start(now, at, len); if (n === 'bloom' || n === 'roar') this.duck = 1;
+    const [at, len] = list[Math.floor(Math.random() * list.length)], s = C.createBufferSource(), g = C.createGain(), p = C.createStereoPanner(); s.buffer = this.sheet; s.playbackRate.value = n === 'horn' || n === 'win' || n === 'rare' ? 1 : (.96 + Math.random() * .08) * rate; g.gain.value = vol; p.pan.value = pan * .7; s.connect(g); g.connect(p); p.connect(this.fx); s.onended = () => this.live[n]--; s.start(now, at, len); if (n === 'bloom' || n === 'roar') this.duck = 1;
   }
   update(dt, intensity, mode) { // mode: title, fight, quiet
     if (!this.gc) return; const want = mode === 'fight' ? Math.min(1, intensity * 1.6) : 0; this.level += (want - this.level) * Math.min(1, dt * (want > this.level ? 1.4 : .5)); this.duck = Math.max(0, this.duck - dt * .9); const d = 1 - .55 * this.duck, q = mode === 'quiet' ? .5 : 1; this.gc.gain.value = (1 - .45 * this.level) * d * q; this.gw.gain.value = this.level * 1.6 * d * q;
