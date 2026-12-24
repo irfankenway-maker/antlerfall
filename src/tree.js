@@ -35,13 +35,15 @@ const TRUNK = [
 export const NODES = {}, LIMBS = Object.keys(L);
 // where they grow: x 0..1 across, y 0 (ground) .. 1 (crown)
 LIMBS.forEach((k, i) => { const cx = .125 + i * .1875, lean = (i - 2) * .006, dip = -.045 * Math.abs(i - 2), at = [[0, .3], [-.044, .49], [.044, .49], [-.046, .695], [.046, .695], [0, .9]], from = [[], [0], [0], [1, 2], [1, 2], [3, 4]]; L[k][1].forEach(([id, name, max, text, add], j) => { NODES[id] = { id, limb: k, name, max, text, add, power: !add, x: cx + at[j][0] + lean * j, y: at[j][1] + dip, from: from[j].map(q => L[k][1][q][0]) }; }); });
-TRUNK.forEach(([id, name, max, text, add], j) => { NODES[id] = { id, limb: 'trunk', name, max, text, add, power: !add, x: [.2, .35, .65, .8, .06, .94, .5][j], y: [.1, .07, .07, .1, .1, .1, .04][j], from: [] }; });
+TRUNK.forEach(([id, name, max, text, add], j) => { NODES[id] = { id, limb: 'trunk', name, max, text, add, power: !add, x: [.2, .35, .65, .8, .94, .06, .5][j], y: [.1, .07, .07, .1, .1, .1, .04][j], from: [] }; });
 export const limbName = k => k === 'trunk' ? 'The trunk' : L[k][0];
 export const own = c => (c.trees ||= [{}, {}, {}])[c.tree ||= 0];
 export const spent = t => Object.values(t).reduce((a, b) => a + b, 0);
 export const points = (c, free) => (free ? 200 : c.lv - 1) - spent(own(c));
-export const reach = (t, id) => { const n = NODES[id]; return !n.from.length || n.from.some(q => t[q]); };
+// what a node asks for: something beneath it, and enough points spread through its limb (or a grown Heartwood, for the powers of the trunk)
+export const ask = (t, id) => { const n = NODES[id]; if (id === 'again') return ['h1', 3, t.h1 || 0]; if (id === 'deepcup') return ['h4', 3, t.h4 || 0]; if (!n.power) return null; const top = n.from.some(q => NODES[q].power), under = Object.values(NODES).filter(q => q.limb === n.limb && q.id !== id && (top || !q.power)); return [n.limb, top ? 9 : 5, under.reduce((a, q) => a + (t[q.id] || 0), 0)]; };
+export const reach = (t, id) => { const n = NODES[id], a = ask(t, id); return (!n.from.length || n.from.some(q => t[q])) && (!a || a[2] >= a[1]); };
 export const canGrow = (c, id, free) => { const t = own(c); return points(c, free) > 0 && (t[id] || 0) < NODES[id].max && reach(t, id); };
-export const canCut = (c, id) => { const t = own(c); if (!t[id]) return false; if (t[id] > 1) return true; const u = { ...t }; delete u[id]; return Object.keys(u).every(k => reach(u, k)); };
+export const canCut = (c, id) => { const t = own(c); if (!t[id]) return false; const u = { ...t }; if (--u[id] < 1) delete u[id]; return Object.keys(u).every(k => reach(u, k)); };
 export function grow(c, id, d) { const t = own(c); t[id] = (t[id] || 0) + d; if (t[id] <= 0) delete t[id]; }
 export function growAll(c) { const t = own(c); for (const id in NODES) t[id] = id === 'root' ? 10 : NODES[id].max; }

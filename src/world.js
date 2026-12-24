@@ -38,6 +38,7 @@ export class World {
       float sh=shadowAt(vP,vec3(0.,1.,0.)); vec3 c=sky*fr*1.25+vec3(.003,.014,.016)*(1.+sh); c+=uMoon*(pow(max(dot(r,uMoonDir),0.),320.)*.35+pow(max(dot(r,uMoonDir),0.),30.)*.006)*sh;
       for(int i=0;i<${MAXLS()};i++){ vec3 l=uLP[i].xyz-vP; float L=length(l); if(L>uLP[i].w*1.6) continue; l/=L; float s=max(dot(r,l),0.); float at=1.-L/(uLP[i].w*1.6); c+=uLC[i]*(pow(s,130.)*.9+pow(s,22.)*.10+.012)*at*at; }
       float shore=smoothstep(.035,.0,abs(d-.05+(b.g-.5)*.09+.012*sin(T*1.1+q.x))); c+=vec3(.09,.13,.13)*shore*(.35+.65*sh)*b.g; c+=vec3(.20,.30,.31)*smoothstep(.16,.7,rp)*(.25+.6*sh);
+      float fl=smoothstep(.12,.4,uLv); if(fl>0.){ vec2 m=q+(a.rg-.5)*2.2; float s1=sin(m.x*.55+sin(m.y*.38+T*.4)*1.6+T*.5), s2=sin(m.y*.62+sin(m.x*.43-T*.33)*1.7-T*.42); float ln=smoothstep(.13,.0,abs(s1+s2)*.5)*smoothstep(.25,.75,a.b+.25); c+=fl*(vec3(.006,.030,.034)*uWT+vec3(.07,.13,.13)*ln*(.25+.75*sh)+vec3(.16,.24,.24)*smoothstep(.12,.45,rp)*(.4+.6*sh)); }
       float al=clamp(.30+fr*1.2+smoothstep(0.,1.1,d)*.62,0.,.97)*smoothstep(-.03,.16,d+(b.r-.5)*.08); gl_FragColor=vec4(applyFog(c,vP),al); }` });
     mats.push(wm); this.water = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2), wm); this.water.renderOrder = 1; g.add(this.water);
     this.sets = []; this.lampPool = []; this.feet = Array.from({ length: 8 }, () => new THREE.Vector4(99, 999, 1, 0)); this.props = props; this.setMood('moon'); this.build();

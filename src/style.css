@@ -60,3 +60,16 @@ body:not([data-mode=touch]):not([data-screen=arrange]) #pad{right:50%;bottom:cal
 @media (orientation:portrait){.tree{display:flex;flex-direction:column;gap:6px;padding-top:calc(var(--st) + 50px)}.canopy{flex:1}.crown{min-width:760px}.tree .info{padding-top:0;min-height:270px;flex:none}.tree .what{min-height:165px}.pair2{flex-direction:column;gap:12px}.totree{right:auto;left:var(--sl)}}
 @media (max-height:480px) and (orientation:landscape){.road b{font-size:25px}.road{padding-bottom:11px;font-size:15.5px}.road li{padding:4px 0}.roads h2{font-size:34px}.tree .info{padding-top:46px}.pts b{font-size:32px}.what h3{font-size:23px}}
 @media (max-width:1100px){#quest,#where{transition:opacity .4s}.bossy #quest,.bossy #where{opacity:0}}
+
+/* 0.3.0 critic */
+#boss.late.on{transition-delay:2.5s}
+#slain[data-k=king]{top:36%;text-align:left;left:calc(var(--sl) + 26px);right:auto;max-width:42vw}
+#slain[data-k=king] .king{font-size:clamp(32px,4.4vw,60px);line-height:.92}
+#low{transition:opacity .35s}#low.under{opacity:.58}
+body:not([data-mode=touch]):not([data-screen=arrange]) #b-step em{flex-direction:row;left:0;right:0;top:-9px;bottom:auto;justify-content:center}
+.node svg{position:relative;width:15px;height:15px;opacity:.9}.node.power svg{width:25px;height:25px}
+.node:not(.power):before{inset:7px}.node.has:not(.power) svg{color:#ffe6dd;opacity:1}
+.node s{display:none;position:absolute;top:calc(100% - 3px);left:50%;translate:-50% 0;text-decoration:none;font:600 13px/1 Grenze;color:#cfc4aa;width:47px;text-align:center;line-height:.92;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 6px #04090b}
+@media (min-width:1000px) and (min-height:600px){.node s{display:block}}
+@media (max-height:480px) and (orientation:landscape){#slain[data-k=place] h2{font-size:27px}#slain[data-k=place]{top:9%}#slain[data-k=place] small{font-size:15px}}
+@media (orientation:portrait){.mine{grid-template-columns:minmax(0,1fr);width:100%}#slain[data-k=king]{max-width:80vw;top:24%}}
