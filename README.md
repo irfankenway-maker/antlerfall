@@ -32,6 +32,13 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - `mother`, the Hoarmother: `rift` (three lanes), `gale` (a cone that stops turning before it blows, at most five bites) and falling ice. `LORD(kind)` is true for both great lords.
 - Winning an ice road raises `char.off`, so the depth goes up and the wood's story waits where it was.
 
+## 0.8.1: a clearer first road
+
+- A leader hidden behind a lord, a named beast or a bear shows through it as a pale (Wystan) or gold (Maud) shape: `through()` in `hero.js`.
+- Hints (`hints()` in `ui.js`) show the newest thing first, one at a time, never over a banner, and give up after a few seconds. What was learnt is in `store.hints`.
+- First road: no named beast in the Bent Wood, Maud waits for level 2 and a quiet moment.
+- The boss camera never lets the leader slide under the life bar; loot names put the rarest first and keep clear of the corners.
+
 ## 0.8.0: the Bellwarden
 
 - **Maud can lead** (`src/bellwarden.js`). Once she has been met she can be chosen on the title or from the menu in Lanternrest, and always in Free Play. `game.cast()` swaps the two bodies: whoever does not lead walks beside the leader. Level, gear and story are shared; each has their own three tree shapes (`char.alt`).

@@ -75,8 +75,8 @@ export class Body { // a skeleton, its poses and its feet on the ground
 }
 // where a great beast stands over the one who leads, they show through it as a glowing shape. Drawn after the beasts and before the body itself
 export function through(B) {
-  const P = {}, mk = m => { const o = new THREE.Mesh(m.geometry, P[m.material.uuid] ||= new THREE.ShaderMaterial({ uniforms: m.material.uniforms, defines: m.material.defines, vertexShader: m.material.vertexShader, fragmentShader: `void main(){ gl_FragColor=vec4(${B.who === 'maud' ? '1.7,1.05,.32' : '1.9,.16,.24'},.5); }`, depthFunc: THREE.GreaterDepth, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor })); o.frustumCulled = false; o.renderOrder = .4; o.visible = false; o.userData.cast = false; m.parent.add(o); m.renderOrder = .5; return [m, o]; };
-  B.thru = [B.mesh, ...B.parts].map(mk); B.see = on => { for (const [m, o] of B.thru) { o.visible = on; o.geometry = m.geometry; } };
+  const P = {}, mk = m => { const o = new THREE.Mesh(m.geometry, P[m.material.uuid] ||= new THREE.ShaderMaterial({ uniforms: m.material.uniforms, defines: m.material.defines, vertexShader: m.material.vertexShader, fragmentShader: `void main(){ gl_FragColor=vec4(${B.who === 'maud' ? '1.7,1.05,.32' : '.7,1.75,1.75'},.55); }`, depthFunc: THREE.GreaterDepth, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor })); o.frustumCulled = false; o.renderOrder = .4; o.visible = false; o.userData.cast = false; m.parent.add(o); m.renderOrder = .5; return [m, o]; };
+  B.thru = [B.mesh, ...B.parts].map(mk); for (const m of [B.cloak, B.bell, B.links, ...B.bl]) if (m?.isMesh) m.renderOrder = .5; B.see = on => { for (const [m, o] of B.thru) { o.visible = on; o.geometry = m.geometry; } };
 }
 export class HeroBody extends Body {
   constructor(scene, pack, ghost = false) {

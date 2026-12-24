@@ -48,7 +48,7 @@ vec3 light(vec3 w, vec3 n, vec3 alb, float ao, float gloss, float rimK, float sh
   if(uAur>0.){ vec2 ap=w.xz*.016; float s=texture2D(uNoise,vec2(ap.x*.55+ap.y*1.1+uTime*.004,ap.x*.12-uTime*.003)).r; float hu=smoothstep(.4,.62,texture2D(uNoise,ap*.45+vec2(.3,uTime*.002)).a); c+=alb*mix(vec3(.12,1.,.62),vec3(.62,.28,1.15),hu)*smoothstep(.45,.60,s)*1.7*uAur*ao*(.45+.55*n.y); }
   float pw=mix(9.,90.,gloss); vec3 h=normalize(uMoonDir+v); c+=uMoon*pow(max(dot(n,h),0.),pw)*gloss*gloss*sh*.9*step(0.,nl);
   vec3 lc=vec3(0.); for(int i=0;i<${MAXL};i++){ vec3 l=uLP[i].xyz-w; float d2=dot(l,l), r=uLP[i].w; if(d2>r*r) continue; float d=sqrt(d2); l/=d; float a=1.-d/r; a*=a; a/=(1.+d2*.09);
-    float k=clamp(dot(n,l)*.75+.25,0.,1.); vec3 hh=normalize(l+v); lc+=uLC[i]*a*(alb*k*mix(ao,1.,.4)+pow(max(dot(n,hh),0.),pw)*gloss*gloss*.6); } c+=lc/(1.+uCalm*dot(lc,vec3(.45)));
+    float k=clamp(dot(n,l)*.75+.25,0.,1.); vec3 hh=normalize(l+v); lc+=uLC[i]*a*(alb*k*mix(ao,1.,.4)+pow(max(dot(n,hh),0.),pw)*gloss*gloss*(i==4?.12:.6)); } c+=lc/(1.+uCalm*dot(lc,vec3(.45)));
   float fr=pow(1.-max(dot(n,v),0.),3.2); c+=uRim*fr*rimK*(.35+.65*clamp(n.y*.5+.6,0.,1.))*ao*(.35+.65*sh); return c;
 }`;
 // vertex position code per kind of object: must set P (world position) and N (world normal)
