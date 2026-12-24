@@ -84,9 +84,14 @@ S['grow'] = mix(creak(.5, 120, 9) * .8, .4 * at(bell(523, .9, .3), .12), .3 * at
 S['clink0'] = mix(.8 * metal(.7, [1720, 2790, 4480, 6100], .16), crack(.03, 2500, 9000, .004) * 1.2, thump(.12, 300, 120, .01, .03)); S['clink1'] = mix(.8 * metal(.7, [1830, 2960, 4720, 6400], .14), crack(.03, 2500, 9000, .004) * 1.2, thump(.12, 300, 120, .01, .03))
 S['amber'] = mix(.3 * bell(1174.7, .7, .2), at(.3 * bell(1568, .7, .2), .06), at(.25 * bell(2093, .7, .2), .12))
 S['lamp0'] = verb(mix(whoosh(.35, 700, 2400, .2, .7) * .5, .3 * bell(659.3, 1.5, .6)), 1.4, .4); S['lamp1'] = verb(mix(whoosh(.35, 700, 2400, .2, .7) * .5, .3 * bell(784, 1.5, .6)), 1.4, .4); S['lamp2'] = verb(mix(whoosh(.35, 700, 2400, .2, .7) * .5, .3 * bell(987.8, 1.5, .6)), 1.4, .4)
+# 0.6.0: the Caller, the stair and the old stones
+def hum(d, f, dv=.012): t = T(d); ph = 2 * np.pi * np.cumsum(f * (1 + dv * np.sin(2 * np.pi * 5.1 * t) * np.clip(t - .3, 0, 1))) / SR; g = np.sin(np.pi * np.clip(t / d, 0, 1)) ** .6; return g * sum(np.sin(ph * k) * a for k, a in ((1, 1), (2, .5), (3, .34), (4, .1), (5, .12)))
+S['song'] = verb(mix(.5 * hum(1.5, 440), at(.5 * hum(1.7, 523.3), 1.0), at(.45 * hum(1.4, 392), 2.1), .3 * hum(3.2, 220), .12 * bp(nz(3.2), 1200, 4200) * np.sin(np.pi * T(3.2) / 3.2)), 2.4, .6)
+S['door'] = verb(sat(mix(creak(1.6, 26, 14) * .9, lp(nz(1.9), 260) * env(T(1.9), .3, .7) * 4, bp(nz(1.8), 300, 1500) * env(T(1.8), .4, .6) * .7, at(thump(1.1, 110, 30, .07, .4) * 2, 1.35), at(crack(.2, 300, 2200, .04) * 1.2, 1.35)), 1.5), 2.6, .55)
+S['bless'] = verb(mix(thump(1.4, 90, 34, .1, .5), *[at(.4 * bell(f, 2.4, .9), i * .06) for i, f in enumerate((293.7, 440, 659.3, 880))], .35 * hum(1.6, 293.7), .3 * whoosh(.9, 500, 3800, .3, .8)), 2.4, .55)
 def loud(x): # how loud on a phone speaker: nothing under 450 Hz counts
     y = hp(x, 450, 4); w = int(.05 * SR); e = np.sqrt(np.convolve(y ** 2, np.ones(w) / w, 'same').max()); return 20 * np.log10(e + 1e-9)
-TG = dict(clink=-24, amber=-25, lamp=-23, thunder=-15, toll=-17, quill=-21, wave=-15, grow=-20, wither=-23, gore=-17, crit=-13, level=-15, pick=-24, drop=-22, glint=-14, drink=-20, chest=-17, foot=-30, wade=-28, splash=-23, thud=-25, swing=-22, click=-24, fizzle=-26, heal=-20, bloom=-12, slam=-13, crunch=-11.5, roar=-13, hit=-18, horn=-18, win=-17, rare=-18, take=-17, roots=-15, rot=-15)
+TG = dict(song=-19, door=-17, bless=-17, clink=-24, amber=-25, lamp=-23, thunder=-15, toll=-17, quill=-21, wave=-15, grow=-20, wither=-23, gore=-17, crit=-13, level=-15, pick=-24, drop=-22, glint=-14, drink=-20, chest=-17, foot=-30, wade=-28, splash=-23, thud=-25, swing=-22, click=-24, fizzle=-26, heal=-20, bloom=-12, slam=-13, crunch=-11.5, roar=-13, hit=-18, horn=-18, win=-17, rare=-18, take=-17, roots=-15, rot=-15)
 spr = []; idx = {}; pos = 0
 for n, x in S.items():
     x = np.asarray(x, float); f = int(.004 * SR); x[-f * 3:] *= np.linspace(1, 0, f * 3); x = hp(x, 28); b = n.rstrip('0123456789'); g = 10 ** ((TG.get(b, -19) - loud(x)) / 20); x = x * g; pk = np.abs(x).max(); x = np.tanh(x * 1.0) if pk > .9 else x

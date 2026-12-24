@@ -89,6 +89,10 @@ say('scribe', stair2='I wrote the bargain down for him. Forty names. He signed b
 say('gran', bell1='Ring at dusk, girl. Not for the hour. For the trees. They must hear where the village ends.')
 say('priest', bell2='We took the bells down to save the towers. That night, the forest walked in.')
 
+# 0.6.0: the halls below
+say('wystan', u1='Stairs. And a light that should not be burning.', u3='Merrowen buried its kings below the water line. It thought that was clever.', u6='When it stands up, do not be under it.', u9='The candles are not for the kings. They are for whoever comes to rob them.', u10='Something down here is singing to them. Cut the singer first.')
+say('maud', u2='Down there? With the dead kings? Lovely. After you.', u4='It is nearly dry! I have slept in worse.', u5='Oh. That one has been eating well.', u7='Sky! Ugly, wet sky. I missed you.', u8='Who lights all these candles?')
+
 def pitch(a, st): # deeper or higher at the same length
     if not st: return a
     with tempfile.TemporaryDirectory() as d:
