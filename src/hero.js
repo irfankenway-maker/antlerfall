@@ -27,11 +27,14 @@ const BLb = P({ hip: [0, .0, 0], rh: [-.1, 0, 0], rs: [-.2, 0, 0], rc: [-.35, 0,
 const HI = P({ hip: [0, -.16, -.12], rh: [-.2, .3, 0], rs: [-.15, .2, 0], rc: [-.1, .3, .1], rn: [.2, .2, 0], hL: [.35, -.1, .3], hR: [-.45, -.1, .1] });
 const DEa = P({ hip: [0, -.5, 0], rh: [.1, 0, 0], rs: [.2, 0, 0], rc: [.3, 0, 0], rn: [.5, 0, 0], hL: [.3, -.5, .1], bL: [.3, -.8, .5], hR: [-.3, -.5, .1], bR: [-.3, -.8, .5], fL: [.16, 0, .15, 0], fR: [-.16, .0, -.4, 1.4] });
 const DEb = P({ hip: [0, -.78, .3], rh: [1.35, 0, .15], rs: [.1, 0, 0], rc: [.05, .1, 0], rn: [-.1, .5, 0], hL: [.5, -.05, .25], bL: [.8, .1, .6], hR: [-.45, .1, .3], bR: [-.8, .1, .6], fL: [.16, .08, -.55, 1.5], fR: [-.16, .06, -.66, 1.5] });
+const LY = P({ hip: [0, -.86, .1], rh: [1.5, 0, .04], rs: [.04, 0, 0], rc: [.02, .06, 0], rn: [-.06, .95, 0], hL: [.4, .16, .03], bL: [.55, .8, .02], eL: [0, 0, 1], hR: [-.46, -.22, .05], bR: [-.95, .1, .02], eR: [0, 0, -1], fL: [.2, -.04, -.78, 1.5], fR: [-.17, -.04, -.84, 1.5] });
+const LYb = P({ rn: [-.4, .7, 0], rc: [-.08, .1, 0], hL: [.36, .1, .1], hR: [-.42, -.1, .1] }, { ...Object.fromEntries(Object.keys(KEYS).map(k => [k, [...LY.subarray(OFF[k], OFF[k] + KEYS[k])]])) });
+const PU = P({ hip: [0, -.66, .12], rh: [1.12, 0, .03], rs: [.1, 0, 0], rc: [.0, .06, 0], rn: [-.5, .35, 0], hL: [.3, -.04, .4], bL: [.6, .6, .1], hR: [-.32, -.06, .4], bR: [-.7, .5, .1], fL: [.18, -.02, -.5, 1.4], fR: [-.16, -.02, -.62, 1.5] });
 const past = (a, b, k) => { const r = new Float32Array(LEN); for (let i = 0; i < LEN; i++) r[i] = b[i] + (b[i] - a[i]) * k; return r; }, A1o = past(A1a, A1b, .1), A2o = past(A2a, A2b, .1), A3o = past(A3a, A3b, .05);
 export const CLIP = { // the blades touch exactly when the blow counts, hold, overshoot, settle
   a1: { d: .34, f: keyed([[0, P(F)], [.27, A1a, 'out'], [.425, A1b, 'in'], [.5, A1b], [.68, A1o, 'out'], [1, A1b]]) }, a2: { d: .32, f: keyed([[0, A1b], [.27, A2a, 'out'], [.425, A2b, 'in'], [.5, A2b], [.68, A2o, 'out'], [1, A2b]]) }, a3: { d: .52, f: keyed([[0, A2b], [.26, A3a, 'out'], [.42, A3a], [.518, A3b, 'in'], [.6, A3b], [.74, A3o, 'out'], [1, A3b]]) },
   dash: { d: .24, f: keyed([[0, DA], [1, DA]]) }, spin: { d: .8, f: keyed([[0, SPa], [1, SPa]]) }, snare: { d: .5, f: keyed([[0, P(F)], [.36, SNa, 'out'], [.56, SNb, 'in'], [1, SNb]]) }, bloom: { d: .62, f: keyed([[0, P(F)], [.36, BLa, 'out'], [.54, BLb, 'in'], [1, BLb]]) },
-  wake: { d: 3.2, f: keyed([[0, DEb], [.22, DEb], [.5, DEa], [.68, DEa], [1, P(F)]]) }, hit: { d: .3, f: keyed([[0, HI], [1, P(F)]]) }, dead: { d: 1.3, f: keyed([[0, HI], [.4, DEa], [.55, DEa], [.9, DEb, 'in'], [1, DEb]]) },
+  wake: { d: 4, f: keyed([[0, LY], [.04, LYb], [.3, PU], [.4, PU], [.62, DEa], [.74, DEa], [1, P(F)]]) }, hit: { d: .3, f: keyed([[0, HI], [1, P(F)]]) }, dead: { d: 1.3, f: keyed([[0, HI], [.4, DEa], [.55, DEa], [.9, DEb, 'in'], [1, DEb]]) },
 };
 function idle(t, base = ID) { const s = S(t * 2.2); lerp(T, base, base, 0); T[OFF.hip + 1] += .012 * s; T[OFF.rc] += .025 * s; T[OFF.hL + 1] += .012 * s; T[OFF.hR + 1] += .014 * S(t * 2.2 + .5); T[OFF.rn + 1] += .12 * S(t * .7); return T; }
 const ID = P(F);

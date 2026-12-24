@@ -5,42 +5,42 @@ import numpy as np, soundfile as sf
 from scipy.signal import fftconvolve, butter, sosfilt, resample_poly
 SR = 24000
 # who speaks: voice, speed, semitones, room, extra
-WHO = {'wystan': ('Wystan', 'bm_lewis', .88, -1.5, .04, ''), 'maud': ('Maud', 'bf_emma', 1.06, -2.2, .03, ''), 'wood': ('The Old Wood', 'af_nicole', .86, -2, .34, 'twin'), 'king': ('The Drowned King', 'bm_george', .84, -5, .3, 'deep'), 'herald': ('The Old Herald', 'am_onyx', .86, -4, .16, 'deep')}
+WHO = {'wystan': ('Wystan', 'bm_lewis', .88, -1.5, .04, ''), 'maud': ('Maud', 'bf_emma', 1.06, -2.2, .03, ''), 'wood': ('The Old Wood', 'af_nicole', .86, -2, .34, 'twin'), 'king': ('The Drowned Stag King', 'bm_george', .84, -5, .3, 'deep'), 'herald': ('The Old Herald', 'am_onyx', .86, -4, .16, 'deep')}
 GHOST = lambda name, voice, st=0, sp=.92: (name, voice, sp, st, .42, 'ghost')
 WHO |= {'ferryman': GHOST('A ferryman', 'bm_daniel', -1), 'child': GHOST('A child', 'af_sky', 3.5, .95), 'hunter': GHOST('A hunter', 'am_fenrir', -1), 'midwife': GHOST('A midwife', 'bf_isabella', -1), 'mason': GHOST('A mason', 'bm_fable', -2), 'widow': GHOST('A widow', 'bf_alice', 0, .86), 'eelwife': GHOST('An eel seller', 'bf_lily', 0, 1.02), 'baker': GHOST('A baker', 'am_puck', -1), 'guard': GHOST('A guard', 'am_michael', -1), 'scribe': GHOST('A scribe', 'af_kore', 0), 'gran': GHOST('A bell ringer', 'bf_emma', -3.5, .84), 'priest': GHOST('A priest', 'bm_george', 0, .86)}
 L = {}
 def say(who, **k):
     for i, t in k.items(): L[i] = (who, t)
 # the opening
-say('wood', o1='Get up, hunter. You have been dead long enough.', o2='Your king wears my antlers, and he will not lie down.', o4='Past the gate. Past everyone you ever hunted with.')
+say('wood', o0='Again, then, hunter. He is still down there.', o1='Get up, hunter. You have been dead long enough.', o2='Your king wears my antlers, and he will not lie down.', o4='Past the gate. Past everyone you ever hunted with.')
 say('wystan', o3='Where is he?')
 # first road
 say('wystan', a1='I knew these wolves by name.', a4='Wystan.', a9="He'll receive me.", a11='I know.')
-say('maud', a2='Mind your head, thorn boy!', a3="Maud. Last Bellwarden of Lanternrest. That's my bell. It's cracked, and so am I.", a5='A talker. Lovely.', a6='My gran sold eels in this market. Now the eels have the stall.', a7='Hear that? No birds. No frogs. Nothing sings this close to the gate.')
-say('herald', a8='The King receives no one.', a10='He gave us. Gladly.')
+say('maud', a2='Mind your head, thorn boy!', a3="Maud. Last Bellwarden of Lanternrest. That's my bell. Nobody else touches it.", a5='A talker. Lovely.', a6='My mother sold eels in this market. Now the eels have the stall.', a7='Hear that? No birds. No frogs. Nothing sings this close to the gate.')
+say('herald', a8='The King of Merrowen receives no one.', a10='He gave us. Gladly.')
 # second
 say('maud', b1="Deeper. It's always deeper. Nobody ever drowned upwards.", b4='He sold you? Your own king?', b8="He's sinking. That's not dying, that's leaving!")
 say('wood', b2='Forty hunters, for one dry winter. I thought it a fair price.')
 say('wystan', b3='He never asked us.', b5='Forty of us.', b7='Not deep enough.')
 say('king', b6='Huntsman. I buried you.', b9='You cannot kill a promise.')
 # third
-say('maud', c1='He went under the roots. So we go under the roots. I will bring the bell.', c3='Did the trees just say sea?')
-say('wood', c2='Each time he falls, I hold a little less of the sea. Do not stop now.')
-say('herald', c4='Every time you strike him, the water climbs. Look behind you, huntsman.', c6='Ask the wood what it wants, when he is gone.')
+say('maud', c1="He went under the roots. So we go under the roots. I'll bring the bell.", c3="Did the trees just say it's nothing? It's never nothing.")
+say('wood', c2='There is water in your boots, little thorn. It is nothing. Go on.')
+say('herald', c4='He holds back the sea, huntsman. Every time you strike him, it climbs. Look behind you.', c6='Ask the wood what it wants, when he is gone.')
 say('wystan', c5="I don't look behind.")
 # fourth
 say('wystan', d1='The wood wants him dead.', d3="That's what worries me.", d6='A grudge.')
 say('maud', d2='So do we!', d4='My gran rang this bell every dusk. It keeps them in their beds, she said. I always thought she meant us.')
-say('king', d5='I held the sea on my back for a hundred years. What have you held?', d7='Then you hold the water, when I am gone.')
+say('king', d5='I have held the sea on my back for thirty years. What have you held?', d7='Then you hold the water, when I am gone.')
 # fifth
-say('maud', e1='If he dies, the sea comes in. If he lives, the wood eats us slowly. I hate this job.', e3="Oh, it doesn't like the bell. It really does not like the bell!")
+say('maud', e1='If he dies, the sea comes in. If he lives, the wood eats us slowly. And nobody asked the village.', e3="It's afraid of the bell. All this time, it was afraid of the bell.")
 say('wood', e2='That bell, warden. Leave it in the water.')
 say('herald', e4='I had a name once. Do you remember it?', e6='Keep the bow.')
 say('wystan', e5='Edric. You owe me a bow.')
 # sixth, and the end
-say('maud', f1='When the water comes, I ring, and you cut. I ring until my arms fall off.', f3='That is the most you have said all week.', f9="Not while I'm ringing, it isn't!")
-say('wystan', f2="Don't stop. Whatever you hear.", f7='You could have asked.', f5='It never loved either of us.')
-say('king', f4='Come, then. Let us see which of us the forest loved.', f6='I gave them you, so the children could live.')
+say('maud', f1="When the water comes, I'll ring, and you cut. My gran did it alone, once. I've got you.", f3="That's the most you've said all week.", f9="Not while I'm ringing, it isn't!")
+say('wystan', f2="Don't stop. Whatever you hear.", f7='You could have asked.', f5='It never loved either of us.', f10='It was never yours.')
+say('king', f4='Come, then. Let us see which of us the forest loved.', f6='I gave it forty of you, so the children could live.')
 say('wood', f8='The debt is void. The kingdom is mine.')
 # after the story
 say('wood', g1='I have older kings than him, little thorn.', g4='You are still mine, hunter. I only lent you out.', g7='Go further down. Something there still remembers the sun.')
@@ -48,12 +48,18 @@ say('maud', g2='How many kings does one forest need?', g5='Ignore it. It sulks.'
 say('wystan', g3="Let's count.", g6='Keep ringing.')
 say('king', g9='Again, huntsman. The debt dreams me back.', g10='One more winter.')
 say('herald', g11='Turn back. This is kindness.', g12='At last.')
+say('king', g15='The sea asks after you.', g16='Tell it I kept the winter out.', g17='I dreamed I was a man. You were there.', g18='Wake me gently, next time.', g19='How deep will you follow me?', g21='Good. I was lonely.')
+say('wystan', g20='Deeper.')
+say('herald', g13='There is no King behind this gate now. I stay anyway.', g14='Then whom do I announce?', g22='I counted you all in, that morning. Forty.', g23='One short.', g24='I have forgotten the words. Fight me anyway.', g25='That was well said.')
+# when he comes back from a death to the same lord
+say('herald', t_h1='Again?', t_h2='You came back wet.', t_h3='The answer is still no.')
+say('king', t_k1='Still standing, huntsman?', t_k2='I can drown you all night.', t_k3='You are late.')
 # Maud in a fight and on the road
-say('maud', m_f1='Here they come!', m_f2='Ring them in!', m_f3="Dinner's early, dogs!", m_f4='Stay behind me. Or in front. Just not under!', m_b1='Ha! Look at them pop!', m_b2='Remind me never to hug you.', m_b3='Now that is gardening!', m_l1='You are bleeding on my good boots. Drink something!', m_l2='Red water, Wystan! Now!', m_l3='Oi! Dead men do not get to die twice!', m_d1='Just resting. Just a small rest.', m_d2='Ow. Give me a moment.', m_u1='Right. Where was I?', m_u2='Up we get, old girl.', m_e1='That one has a name. Never a good sign.', m_e2='Big one! I call the left half!', m_r1='Oh, that is a pretty one. Is it cursed? It looks cursed.', m_r2='If you do not want it, I do.', m_w1='A hundred years of rain, and not one decent roof.', m_w2='You know what I miss? Chairs.', m_w3='Do you hear humming? No? Then neither do I.', m_w4='Lanternrest had a dance on nights like this. I was terrible at it.', m_x1='Get up. Get up, you stubborn weed.', m_x2='I leave you alone for one moment!')
+say('maud', m_f1='Here they come!', m_f2='Ring them in!', m_f3="Dinner's early, dogs!", m_f4='Stay behind me. Or in front. Just not under!', m_b1='Ha! Look at them pop!', m_b2='Remind me never to hug you.', m_b3='Now that is gardening!', m_l1="You're bleeding on my good boots. Drink something!", m_l2='Red water, Wystan! Now!', m_l3="Oi! Dead men don't get to die twice!", m_d1='Just resting. Just a small rest.', m_d2='Ow. Give me a moment.', m_u1='Right. Which one of you did that?', m_u2='Up we get, old girl.', m_e1='That one has a name. Never a good sign.', m_e2='Big one! I call the left half!', m_r1="Oh, that's a pretty one. Is it cursed? It looks cursed.", m_r2="If you don't want it, I'll have it.", m_w1='Thirty years of rain, and not one decent roof.', m_w2='You know what I miss? Chairs.', m_w3='Do you hear humming? No? Then neither do I.', m_w4="We used to dance on nights like this. The baker's boy was the best of us. He's down here somewhere.", m_x1='Get up. Get up, you stubborn weed.', m_x2='I leave you alone for one moment!')
 say('wystan', w_e1='Rest now.', w_e2='Go home.', w_r1='This will do.')
 # voices left behind at the old places
 say('ferryman', lanterntree1='I lit one for every soul I rowed across. I ran out of oil before I ran out of souls.')
-say('child', lanterntree2="Papa said to count the lanterns until he comes back. I am at nine thousand.")
+say('child', lanterntree2='Papa said to count the lanterns until he comes back. I am at nine thousand.')
 say('hunter', skull1='We never hunted the old stag. We only asked him the way. He always told us.')
 say('midwife', skull2='Oldhorn lay down here on the day the King put on his crown. The wood went quiet, the way a house does.')
 say('mason', statue1='The King said, carve me kneeling. I asked him, to whom? He looked at the trees.')
