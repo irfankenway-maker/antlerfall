@@ -118,7 +118,7 @@ class Model:
             for a in ao: occ += np.clip((a - samp(v + dr * a)) / a, 0, 1) * (1 if a < .2 else .8)
         occ = np.clip(1 - occ / (len(dirs) * len(ao)) * 1.75, .08, 1)
         ds = np.stack([q.fn(v) for q in pos], 1)
-        w = np.exp(-(ds - ds.min(1, keepdims=True)) / .008); w /= w.sum(1, keepdims=True)
+        w = np.exp(-(ds - ds.min(1, keepdims=True)) / getattr(s, 'soft', .008)); w /= w.sum(1, keepdims=True)
         col = w @ np.array([q.col for q in pos]); em = w @ np.array([q.em for q in pos]); gl = w @ np.array([q.gloss for q in pos]); wi = w @ np.array([q.wind for q in pos], float)
         if s.paint is not None: col, em, gl = s.paint(v, N, col, em, gl, occ)
         out = dict(v=v, n=N, f=f, c=np.clip(col, 0, 1), ao=occ, em=np.clip(em, 0, 1), gl=np.clip(gl, 0, 1), wi=np.clip(wi, 0, 1))

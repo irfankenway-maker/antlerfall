@@ -21,7 +21,7 @@ export class Tale {
   friend() { return this.g.friend?.on; }
   // ---- speaking
   say(list, { end, on, ...o } = {}) { const L = list.split(' ').map(s => [s.replace('+', ''), s.endsWith('+')]).filter(([, f]) => !f || this.friend()).map(([i]) => ({ i, ...o })); if (!L.length) return; L[0].on = on; L[L.length - 1].end = end; if (o.now) this.hush(); this.q = this.q.filter(l => !l.bark); this.q.push(...L); for (const l of L) this.audio.fetch(url(l.i)); }
-  bark(set, p = .5, gap = 16) { const g = this.g, n = this.time; if (set[0] === 'm' && !this.friend() || g.state !== 'play' || this.now || this.q.length || n < (this.wait.any || 0) || n < (this.wait[set] || 0) || Math.random() > p) return; const L = Object.keys(LINES).filter(k => k.startsWith(set) && k !== this.last); const i = L[Math.floor(Math.random() * L.length)]; if (!i) return; this.last = i; this.wait.any = n + gap * .5; this.wait[set] = n + gap * 2; this.q.push({ i, bark: 1 }); }
+  bark(set, p = .5, gap = 16) { const g = this.g, n = this.time; if (set[0] === 'm' && !this.friend() || g.state !== 'play' || this.now || this.q.length || n < (this.wait.any || 0) || n < (this.wait[set] || 0) || Math.random() > p) return; const L = Object.keys(LINES).filter(k => k.startsWith(set) && k !== this.last && (k !== 'm_h2' || g.village.g_ > .55)); const i = L[Math.floor(Math.random() * L.length)]; if (!i) return; this.last = i; this.wait.any = n + gap * .5; this.wait[set] = n + gap * 2; this.q.push({ i, bark: 1 }); }
   hush() { this.q.length = 0; this.replay = 0; this.aside = null; this.stop(); }
   next() { const l = this.now; if (!l) return; this.stop(); this.gap = .12; l.end?.(); } // on to the next line
   stop() { const l = this.now; this.now = null; l?.v?.stop(); this.ui.speech(null); }

@@ -16,5 +16,5 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - `src/village.js`: who lives there, prices, lanterns, talking, the cages on the road. `src/land.js` holds its decks and walkways (depth `HOME`).
 - One of nine lost people waits in a cage on each road. Free them and they move to the village.
 - One lantern on the water burns for every depth won, forty in all; the whole village grows brighter with them and with the people home.
-- Amber drops from breaking gear, named beasts, lords, coffers and freed people. Hild strengthens gear, Nan sells unknown finds, Ysolt brews for good, Tam rows to the next road.
+- Amber drops from breaking gear, named beasts, lords, coffers and freed people. Hild strengthens each of the six places you wear gear (kept when gear changes, `char.smith`) and raises old finds to your level, Nan sells unknown finds, Ysolt brews for good, Tam rows to the next road.
 - Models: `tools/folk.py`, `tools/village.py` (run `make_folk.py`, `make_village.py`).

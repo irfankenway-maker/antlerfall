@@ -97,3 +97,8 @@ body[data-screen=trade] #speech{opacity:0}body[data-screen=trade] #speech.on{opa
 @media (orientation:portrait){.roads h2{margin-top:44px}.roads p{max-width:86vw}}
 body.home:not([data-mode=touch]) #pad{visibility:hidden}
 @media (orientation:portrait){.shop{max-height:66vh;gap:7px}.shop .wares{gap:6px}}
+#quest b{color:#ffc66e;font-weight:600}.lift small{display:block;font-size:13px;line-height:1.05}.slots u{display:block;text-decoration:none;color:#ffc66e;font:600 17px/1 Got}
+.glide #speech{bottom:2.4vh!important;max-width:58vw}.road1{justify-content:center}
+@media (orientation:portrait){.glide #cine:before{height:7vh}.glide #speech{bottom:3.5vh!important;max-width:92vw}.glide #cine small{bottom:11.6vh}}
+@media (max-height:480px) and (orientation:landscape){.ware{min-height:42px;padding:2px 10px}.shop{gap:5px}.wares{gap:4px}.lift{padding-top:2px;padding-bottom:2px}.lift small{font-size:12px}}
+.road1 p{margin:6px 0 16px}.road1 h2{margin-bottom:4px}

@@ -90,7 +90,7 @@ export function material(kind, o = {}) {
       #ifdef CROWD
       float dis=vI.z; if(dis>0.){ float e=texture2D(uNoise,vO.xy*.55+vO.z*.4).r*.75+.12; if(e<dis) discard; em=max(em,smoothstep(.06,.0,e-dis)); if(e-dis<.06) alb=vec3(1.,.12,.1); }
       #endif
-      float rk=uRimK;
+      if(uGlow<0.) alb*=1.-.88*em; float rk=uRimK;
       #ifdef CROWD
       float gone=clamp(-vI.x,0.,1.); alb=mix(alb,alb*vec3(.34,.22,.22),gone); em*=1.-gone*step(dis,.001); rk*=1.-.85*gone; gl*=1.-.6*gone;
       #endif
