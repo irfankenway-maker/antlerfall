@@ -32,13 +32,14 @@ export class Tale {
     if (this.now) { const l = this.now; l.t += dt; if (l.t + (l.from || 0) > l.d + .15) { this.now = null; l.v = null; this.gap = l.bark ? .1 : .32; this.ui.speech(null, this.q.length > 0); l.end?.(); } } else if ((this.gap -= dt) <= 0 && this.q.length) this.begin(this.q.shift());
     if (g.state === 'play' && (this.tick -= dt) < 0) { this.tick = .25; this.look(); }
   }
+  lines(id) { return Object.keys(LINES).filter(k => k.replace(/\d$/, '') === id); }
   // ---- what has happened
   told(k) { const c = this.g.char; c.told ||= []; if (c.told.includes(k)) return true; c.told.push(k); return false; }
   open() { return this.heard('o1'); } // a hunt from before the story keeps quiet until the next one begins
   warm() { this.cold ??= Object.keys(LINES).filter(k => /^[mwt]_/.test(k)); const k = this.cold.pop(); if (k) this.audio.fetch(url(k)); } // short calls are fetched early, one by one
   heard(k) { return !!this.g.char.told?.includes(k); }
   look() {
-    const g = this.g, h = g.hero, run = g.run; if (!run || h.dead || g.scene) return; if (g.clock > 6) this.warm(); const awake = g.foes.some(f => !f.dead && !f.far && f.state !== 'sleep'); this.calm = awake ? 0 : this.calm + .25; if (awake && !this.was && this.calm === 0) this.bark('m_f', .4, 26); this.was = awake;
+    const g = this.g, h = g.hero, run = g.run; if (!run || h.dead || g.scene) return; if (g.clock > 6) this.warm(); if (run.home) return; const awake = g.foes.some(f => !f.dead && !f.far && f.state !== 'sleep'); this.calm = awake ? 0 : this.calm + .25; if (awake && !this.was && this.calm === 0) this.bark('m_f', .4, 26); this.was = awake;
     if (awake || this.now || this.q.length) { if (awake) this.idle = 0; if (awake && h.hp < h.max * .3) this.bark('m_l', .5, 20); return; } if (this.calm < 1 || !this.open()) return;
     const ch = g.char.story || 1, F = this.friend(); for (const [c, when, n, lines, f] of BEATS) { const k = lines.split(' ')[0]; if (c !== ch && !(when === 'met') || f && !F || this.heard(k)) continue; const ok = when === 'start' ? g.clock > 3 : when === 'met' ? F && this.calm > 1.2 : when === 'at' ? g.glade === n : g.glade === n && !g.foes.some(q => !q.dead && q.pack >= 0 && g.packs[q.pack].g === n && !g.packs[q.pack].tight); if (!ok) continue; this.told(k); this.say(lines); g.keep(); return; }
     if (F && (this.idle += .25) > 28) { this.idle = 0; this.bark('m_w', .8, 40); }

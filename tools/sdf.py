@@ -57,6 +57,11 @@ class Model:
             q = np.abs((p - c) @ R) - h
             return np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - r
         e = float(np.linalg.norm(h) + r); return s._add(f, c - e, c + e, col, bone, k, **kw)
+    def cyl(s, x, z, y0, y1, r0, r1, col, bone=None, k=None, **kw): # upright, flat at both ends
+        def f(p):
+            h = np.clip((p[..., 1] - y0) / (y1 - y0), 0, 1); d = np.hypot(p[..., 0] - x, p[..., 2] - z) - (r0 + (r1 - r0) * h); e = np.abs(p[..., 1] - (y0 + y1) / 2) - (y1 - y0) / 2
+            return np.minimum(np.maximum(d, e), 0) + np.hypot(np.maximum(d, 0), np.maximum(e, 0))
+        R = max(r0, r1); return s._add(f, V(x - R, y0, z - R), V(x + R, y1, z + R), col, bone, k, **kw)
     def tube(s, pts, rads, col, bone=None, k=None, **kw):
         for i in range(len(pts) - 1): s.cone(pts[i], pts[i + 1], rads[i], rads[i + 1], col, bone, k, **kw)
         return s

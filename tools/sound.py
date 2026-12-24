@@ -81,9 +81,12 @@ S['toll'] = verb(mix(.6 * metal(3.6, [98, 196.8, 235, 293, 392, 523], 1.7), .12 
 S['quill'] = mix(whoosh(.22, 1200, 5200, .3, .9), *[at(crack(.03, 1600, 7000, .005) * .7, i * .03) for i in range(3)])
 S['wave'] = mix(movebp(nz(2.4), 300 + 1500 * np.sin(np.pi * T(2.4) / 2.4) ** 2) * np.sin(np.pi * T(2.4) / 2.4) ** 1.5 * 1.2, lp(nz(2.4), 220) * np.sin(np.pi * T(2.4) / 2.4) ** 2 * 4, water(1.6, .6, 40))
 S['grow'] = mix(creak(.5, 120, 9) * .8, .4 * at(bell(523, .9, .3), .12), .3 * at(bell(784, .9, .3), .2)); S['wither'] = mix(creak(.4, 70, 12) * .7, thump(.2, 200, 90, .03, .05) * .5)
+S['clink0'] = mix(.8 * metal(.7, [1720, 2790, 4480, 6100], .16), crack(.03, 2500, 9000, .004) * 1.2, thump(.12, 300, 120, .01, .03)); S['clink1'] = mix(.8 * metal(.7, [1830, 2960, 4720, 6400], .14), crack(.03, 2500, 9000, .004) * 1.2, thump(.12, 300, 120, .01, .03))
+S['amber'] = mix(.3 * bell(1174.7, .7, .2), at(.3 * bell(1568, .7, .2), .06), at(.25 * bell(2093, .7, .2), .12))
+S['lamp0'] = verb(mix(whoosh(.35, 700, 2400, .2, .7) * .5, .3 * bell(659.3, 1.5, .6)), 1.4, .4); S['lamp1'] = verb(mix(whoosh(.35, 700, 2400, .2, .7) * .5, .3 * bell(784, 1.5, .6)), 1.4, .4); S['lamp2'] = verb(mix(whoosh(.35, 700, 2400, .2, .7) * .5, .3 * bell(987.8, 1.5, .6)), 1.4, .4)
 def loud(x): # how loud on a phone speaker: nothing under 450 Hz counts
     y = hp(x, 450, 4); w = int(.05 * SR); e = np.sqrt(np.convolve(y ** 2, np.ones(w) / w, 'same').max()); return 20 * np.log10(e + 1e-9)
-TG = dict(thunder=-15, toll=-17, quill=-21, wave=-15, grow=-20, wither=-23, gore=-17, crit=-13, level=-15, pick=-24, drop=-22, glint=-14, drink=-20, chest=-17, foot=-30, wade=-28, splash=-23, thud=-25, swing=-22, click=-24, fizzle=-26, heal=-20, bloom=-12, slam=-13, crunch=-11.5, roar=-13, hit=-18, horn=-18, win=-17, rare=-18, take=-17, roots=-15, rot=-15)
+TG = dict(clink=-24, amber=-25, lamp=-23, thunder=-15, toll=-17, quill=-21, wave=-15, grow=-20, wither=-23, gore=-17, crit=-13, level=-15, pick=-24, drop=-22, glint=-14, drink=-20, chest=-17, foot=-30, wade=-28, splash=-23, thud=-25, swing=-22, click=-24, fizzle=-26, heal=-20, bloom=-12, slam=-13, crunch=-11.5, roar=-13, hit=-18, horn=-18, win=-17, rare=-18, take=-17, roots=-15, rot=-15)
 spr = []; idx = {}; pos = 0
 for n, x in S.items():
     x = np.asarray(x, float); f = int(.004 * SR); x[-f * 3:] *= np.linspace(1, 0, f * 3); x = hp(x, 28); b = n.rstrip('0123456789'); g = 10 ** ((TG.get(b, -19) - loud(x)) / 20); x = x * g; pk = np.abs(x).max(); x = np.tanh(x * 1.0) if pk > .9 else x

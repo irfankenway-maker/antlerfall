@@ -8,6 +8,7 @@ SR = 24000
 WHO = {'wystan': ('Wystan', 'bm_lewis', .88, -1.5, .04, ''), 'maud': ('Maud', 'bf_emma', 1.06, -2.2, .03, ''), 'wood': ('The Old Wood', 'af_nicole', .86, -2, .34, 'twin'), 'king': ('The Drowned Stag King', 'bm_george', .84, -5, .3, 'deep'), 'herald': ('The Old Herald', 'am_onyx', .86, -4, .16, 'deep')}
 GHOST = lambda name, voice, st=0, sp=.92: (name, voice, sp, st, .42, 'ghost')
 WHO |= {'ferryman': GHOST('A ferryman', 'bm_daniel', -1), 'child': GHOST('A child', 'af_sky', 3.5, .95), 'hunter': GHOST('A hunter', 'am_fenrir', -1), 'midwife': GHOST('A midwife', 'bf_isabella', -1), 'mason': GHOST('A mason', 'bm_fable', -2), 'widow': GHOST('A widow', 'bf_alice', 0, .86), 'eelwife': GHOST('An eel seller', 'bf_lily', 0, 1.02), 'baker': GHOST('A baker', 'am_puck', -1), 'guard': GHOST('A guard', 'am_michael', -1), 'scribe': GHOST('A scribe', 'af_kore', 0), 'gran': GHOST('A bell ringer', 'bf_emma', -3.5, .84), 'priest': GHOST('A priest', 'bm_george', 0, .86)}
+WHO |= {'nan': ('Nan Eelwife', 'bf_lily', .92, -2.5, .03, ''), 'tam': ('Tam the boatman', 'bm_fable', .86, -2.5, .03, ''), 'pip': ('Pip', 'af_sky', 1.0, 3.2, .03, ''), 'hild': ('Hild the smith', 'af_kore', .94, -3, .03, ''), 'ysolt': ('Ysolt the healer', 'bf_alice', .84, -1.5, .03, ''), 'osric': ('Osric', 'bm_daniel', .92, -2, .03, ''), 'wenna': ('Wenna', 'bf_isabella', 1.0, .8, .03, ''), 'col': ('Col the baker', 'am_puck', 1.0, -1, .03, ''), 'agnes': ('Agnes the midwife', 'bf_emma', .86, 1, .03, ''), 'brand': ('Brand', 'am_fenrir', .96, -1, .03, ''), 'isa': ('Isa', 'af_heart', 1.0, 0, .03, ''), 'rafe': ('Rafe', 'am_michael', .92, .5, .03, ''), 'lostm': ('A voice in the roots', 'am_echo', 1.05, 0, .12, ''), 'lostf': ('A voice in the roots', 'af_bella', 1.05, 0, .12, '')}
 L = {}
 def say(who, **k):
     for i, t in k.items(): L[i] = (who, t)
@@ -57,6 +58,23 @@ say('king', t_k1='Still standing, huntsman?', t_k2='I can drown you all night.',
 # Maud in a fight and on the road
 say('maud', m_f1='Here they come!', m_f2='Ring them in!', m_f3="Dinner's early, dogs!", m_f4='Stay behind me. Or in front. Just not under!', m_b1='Ha! Look at them pop!', m_b2='Remind me never to hug you.', m_b3='Now that is gardening!', m_l1="You're bleeding on my good boots. Drink something!", m_l2='Red water, Wystan! Now!', m_l3="Oi! Dead men don't get to die twice!", m_d1='Just resting. Just a small rest.', m_d2='Ow. Give me a moment.', m_u1='Right. Which one of you did that?', m_u2='Up we get, old girl.', m_e1='That one has a name. Never a good sign.', m_e2='Big one! I call the left half!', m_r1="Oh, that's a pretty one. Is it cursed? It looks cursed.", m_r2="If you don't want it, I'll have it.", m_w1='Thirty years of rain, and not one decent roof.', m_w2='You know what I miss? Chairs.', m_w3='Do you hear humming? No? Then neither do I.', m_w4="We used to dance on nights like this. The baker's boy was the best of us. He's down here somewhere.", m_x1='Get up. Get up, you stubborn weed.', m_x2='I leave you alone for one moment!')
 say('wystan', w_e1='Rest now.', w_e2='Go home.', w_r1='This will do.')
+# Lanternrest, the last village
+say('maud', hv1='There. Lanternrest. Mind the third plank.', hv3='Every road you win back, we light another lantern. That is the rule now.', hb1="Hear that? My gran's bell. Nobody has rung her since the water came.", m_h1='Home! Somebody put the kettle on!', m_h2='Look at it. You can see it from the marsh now.', m_h3='Wipe your boots, thorn boy.', m_c1="There's someone in those roots!", m_c2="Hold on! We're coming!")
+say('wystan', hv2='It was brighter once.', w_p1='Forty.')
+say('pip', pip1="You're the thorn man! I count the lanterns. It's my job.", pip2="There's one for every hunter who didn't come home. How many is that?", pip3="When it's all lit, Papa will see it from wherever he is.", pip4="Forty! It's forty! I counted twice!")
+say('nan', nan1='Everything the water takes, it brings back to me. For a price, love.', nan2='That one bit me on the way out. It must be good.', nan3="No refunds. The river doesn't give them either.")
+say('tam', tam1="Boat's dry, more or less. Where are we going?", tam2="I row you out, you walk back. That's the arrangement.", tam3="The wood has moved again. It does that when it's worried.")
+say('hild', hild0='About time! Those roots have no manners.', hild1='My forge! Cold as a fish. Give me a minute, and give me that blade.', hild2='Who sharpened this? A goose?', hild3='Amber in the steel. Old trick. The wood hates it.')
+say('ysolt', ysolt0='Slowly, hunter. My knees grew into that.', ysolt1='The red water is only berries and stubbornness. I can make it stronger.', ysolt2='Show me your hands. No, the ones under the blood.', ysolt3='You are not dead. I have checked.')
+say('osric', osric1="I guarded the wrong door for thirty years. I'd like to try this one.", osric2='All quiet on the south stilts, sir.')
+say('wenna', wenna1="I light them at dusk. It's always dusk. I'm very busy.", wenna2="They float better than you'd think, candles.")
+say('col', col1="First loaf in a hundred years. It's mostly reeds. You're welcome.", col2="Warm bread. That's how you win a war.")
+say('agnes', agnes1='Nobody has been born here in a long time. I kept the towels.', agnes2='The children sleep when the bell rings. So do I.')
+say('brand', brand1='You look like him. The huntsman in the song.', brand2="I'll hold the bridge. You hold everything else.")
+say('isa', isa1="I can hear the wood from here. It's complaining.", isa2='I mend nets. And roofs. And now, nets made of roofs.')
+say('rafe', rafe1='Did you see my brother out there? No. No, of course not.', rafe2="There's a light in every window again. Nearly.")
+say('lostm', call1='Here! In the roots!', free1='Lanternrest? It still stands?')
+say('lostf', call2='Help! Over here!', free2='Bless you, hunter. I can find my own way home.')
 # voices left behind at the old places
 say('ferryman', lanterntree1='I lit one for every soul I rowed across. I ran out of oil before I ran out of souls.')
 say('child', lanterntree2='Papa said to count the lanterns until he comes back. I am at nine thousand.')

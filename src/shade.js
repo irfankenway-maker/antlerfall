@@ -7,7 +7,7 @@ export const U = {
   uFog: { value: new THREE.Color(.05, .115, .13) }, uFogHi: { value: new THREE.Color(.16, .3, .32) }, uEye: { value: new THREE.Vector3() }, uFocus: { value: new THREE.Vector3() },
   uLP: { value: Array.from({ length: MAXL }, () => new THREE.Vector4(0, -99, 0, 1)) }, uLC: { value: Array.from({ length: MAXL }, () => new THREE.Vector3()) },
   uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uNoise: { value: null }, uFogK: { value: 1 },
-  uWT: { value: new THREE.Color(1, 1, 1) }, uSnow: { value: 0 }, uWet: { value: 0 }, uLv: { value: 0 }, uFlashL: { value: 0 }, // water tint, snow, rain, water level, lightning
+  uWT: { value: new THREE.Color(1, 1, 1) }, uSnow: { value: 0 }, uWet: { value: 0 }, uLv: { value: 0 }, uFlashL: { value: 0 }, uCalm: { value: 0 }, // water tint, snow, rain, water level, lightning
 };
 export function noiseTexture(S = 256) { // tiling: r = soft noise, g = fine noise, b = cells, a = streaks
   const lat = (n, s) => { let x = s; const a = new Float32Array(n * n); for (let i = 0; i < a.length; i++) { x = (x * 16807) % 2147483647; a[i] = x / 2147483647; } return a; };
@@ -24,7 +24,7 @@ export function noiseTexture(S = 256) { // tiling: r = soft noise, g = fine nois
   const t = new THREE.DataTexture(d, S, S); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
 export const LIGHT = /* glsl */`
-uniform vec3 uMoonDir,uMoon,uSky,uGnd,uRim,uFog,uFogHi,uEye,uFocus; uniform float uTime,uFogK; uniform vec4 uLP[${MAXL}]; uniform vec3 uLC[${MAXL}];
+uniform vec3 uMoonDir,uMoon,uSky,uGnd,uRim,uFog,uFogHi,uEye,uFocus; uniform float uTime,uFogK,uCalm; uniform vec4 uLP[${MAXL}]; uniform vec3 uLC[${MAXL}];
 uniform highp sampler2DShadow uShadow; uniform vec3 uWT; uniform float uSnow,uWet,uLv,uFlashL; uniform mat4 uShadowM; uniform sampler2D uNoise;
 float shadowAt(vec3 w, vec3 n){
   vec4 s = uShadowM*vec4(w+n*.05,1.); vec3 c=s.xyz*.5+.5; if(c.x<.01||c.y<.01||c.x>.99||c.y>.99||c.z>1.) return 1.;
@@ -46,8 +46,8 @@ vec3 light(vec3 w, vec3 n, vec3 alb, float ao, float gloss, float rimK, float sh
   vec3 v=normalize(uEye-w); float nl=dot(n,uMoonDir); float wrap=clamp((nl+.18)/1.18,0.,1.);
   vec3 c=alb*((mix(uGnd,uSky,n.y*.5+.5)+uFlashL*vec3(.22,.28,.36))*ao*2.1+uMoon*wrap*sh*mix(ao,1.,.55));
   float pw=mix(9.,90.,gloss); vec3 h=normalize(uMoonDir+v); c+=uMoon*pow(max(dot(n,h),0.),pw)*gloss*gloss*sh*.9*step(0.,nl);
-  for(int i=0;i<${MAXL};i++){ vec3 l=uLP[i].xyz-w; float d2=dot(l,l), r=uLP[i].w; if(d2>r*r) continue; float d=sqrt(d2); l/=d; float a=1.-d/r; a*=a; a/=(1.+d2*.09);
-    float k=clamp(dot(n,l)*.75+.25,0.,1.); vec3 hh=normalize(l+v); c+=uLC[i]*a*(alb*k*mix(ao,1.,.4)+pow(max(dot(n,hh),0.),pw)*gloss*gloss*.6); }
+  vec3 lc=vec3(0.); for(int i=0;i<${MAXL};i++){ vec3 l=uLP[i].xyz-w; float d2=dot(l,l), r=uLP[i].w; if(d2>r*r) continue; float d=sqrt(d2); l/=d; float a=1.-d/r; a*=a; a/=(1.+d2*.09);
+    float k=clamp(dot(n,l)*.75+.25,0.,1.); vec3 hh=normalize(l+v); lc+=uLC[i]*a*(alb*k*mix(ao,1.,.4)+pow(max(dot(n,hh),0.),pw)*gloss*gloss*.6); } c+=lc/(1.+uCalm*dot(lc,vec3(.45)));
   float fr=pow(1.-max(dot(n,v),0.),3.2); c+=uRim*fr*rimK*(.35+.65*clamp(n.y*.5+.6,0.,1.))*ao*(.35+.65*sh); return c;
 }`;
 // vertex position code per kind of object: must set P (world position) and N (world normal)
@@ -78,7 +78,7 @@ export function material(kind, o = {}) {
     #endif
     void main(){
       #ifdef CUT
-      { vec3 ax=uEye-uFocus; float q=dot(vP-uFocus,ax)/dot(ax,ax); float cd=length(vP-uFocus-ax*clamp(q,0.,1.)); float cu=smoothstep(8.5,4.5,cd)*smoothstep(.03,.10,q)*smoothstep(1.,1.8,vP.y); float dz=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); if(cu*1.06>dz) discard; }
+      { vec3 ax=uEye-uFocus; float q=dot(vP-uFocus,ax)/dot(ax,ax); float cd=length(vP-uFocus-ax*clamp(q,0.,1.)); float cu=smoothstep(8.5,4.5,cd)*smoothstep(.03,.10,q)*smoothstep(1.,1.8,vP.y-uCalm*.2); float dz=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); if(cu*1.06>dz) discard; }
       #endif
       vec3 n=normalize(vN); vec3 alb=pow(vC.rgb,vec3(2.2))*uTint; float ao=vC.a, em=vX.x, gl=vX.y;
       vec3 an=abs(n); vec2 uv=an.y>max(an.x,an.z)?vO.xz:(an.x>an.z?vO.zy:vO.xy); vec4 t=texture2D(uNoise,uv*uDS); float dt=t.g*.6+t.a*.4;

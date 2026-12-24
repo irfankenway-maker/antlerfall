@@ -11,3 +11,10 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - `src/tale.js` holds the story: who says what and when, the two lords, the hidden voices. `src/lines.json` and `src/assets/voice` are written by `tools/voice.py` (free Kokoro voices); change a line there and run it again.
 - `src/friend.js` is Maud the Bellwarden. Her model comes from `tools/friend.py`; build it with `PYTHONPATH=tools python tools/make_friend.py`.
 - The opening and the ending are played in the real land by `opening()` and `finale()` in `src/game.js`.
+
+## Lanternrest, the village (0.5.0)
+- `src/village.js`: who lives there, prices, lanterns, talking, the cages on the road. `src/land.js` holds its decks and walkways (depth `HOME`).
+- One of nine lost people waits in a cage on each road. Free them and they move to the village.
+- One lantern on the water burns for every depth won, forty in all; the whole village grows brighter with them and with the people home.
+- Amber drops from breaking gear, named beasts, lords, coffers and freed people. Hild strengthens gear, Nan sells unknown finds, Ysolt brews for good, Tam rows to the next road.
+- Models: `tools/folk.py`, `tools/village.py` (run `make_folk.py`, `make_village.py`).

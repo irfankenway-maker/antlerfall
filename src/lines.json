@@ -559,6 +559,236 @@
 "This will do.",
 1.21
 ],
+"hv1": [
+"maud",
+"There. Lanternrest. Mind the third plank.",
+2.26
+],
+"hv3": [
+"maud",
+"Every road you win back, we light another lantern. That is the rule now.",
+3.9
+],
+"hb1": [
+"maud",
+"Hear that? My gran's bell. Nobody has rung her since the water came.",
+3.76
+],
+"m_h1": [
+"maud",
+"Home! Somebody put the kettle on!",
+1.82
+],
+"m_h2": [
+"maud",
+"Look at it. You can see it from the marsh now.",
+2.3
+],
+"m_h3": [
+"maud",
+"Wipe your boots, thorn boy.",
+1.7
+],
+"m_c1": [
+"maud",
+"There's someone in those roots!",
+1.63
+],
+"m_c2": [
+"maud",
+"Hold on! We're coming!",
+1.41
+],
+"hv2": [
+"wystan",
+"It was brighter once.",
+1.7
+],
+"w_p1": [
+"wystan",
+"Forty.",
+0.83
+],
+"pip1": [
+"pip",
+"You're the thorn man! I count the lanterns. It's my job.",
+3.25
+],
+"pip2": [
+"pip",
+"There's one for every hunter who didn't come home. How many is that?",
+3.79
+],
+"pip3": [
+"pip",
+"When it's all lit, Papa will see it from wherever he is.",
+3.14
+],
+"pip4": [
+"pip",
+"Forty! It's forty! I counted twice!",
+2.4
+],
+"nan1": [
+"nan",
+"Everything the water takes, it brings back to me. For a price, love.",
+4.03
+],
+"nan2": [
+"nan",
+"That one bit me on the way out. It must be good.",
+2.93
+],
+"nan3": [
+"nan",
+"No refunds. The river doesn't give them either.",
+2.88
+],
+"tam1": [
+"tam",
+"Boat's dry, more or less. Where are we going?",
+2.66
+],
+"tam2": [
+"tam",
+"I row you out, you walk back. That's the arrangement.",
+3.0
+],
+"tam3": [
+"tam",
+"The wood has moved again. It does that when it's worried.",
+3.13
+],
+"hild0": [
+"hild",
+"About time! Those roots have no manners.",
+2.25
+],
+"hild1": [
+"hild",
+"My forge! Cold as a fish. Give me a minute, and give me that blade.",
+4.11
+],
+"hild2": [
+"hild",
+"Who sharpened this? A goose?",
+1.58
+],
+"hild3": [
+"hild",
+"Amber in the steel. Old trick. The wood hates it.",
+2.74
+],
+"ysolt0": [
+"ysolt",
+"Slowly, hunter. My knees grew into that.",
+2.91
+],
+"ysolt1": [
+"ysolt",
+"The red water is only berries and stubbornness. I can make it stronger.",
+5.01
+],
+"ysolt2": [
+"ysolt",
+"Show me your hands. No, the ones under the blood.",
+3.1
+],
+"ysolt3": [
+"ysolt",
+"You are not dead. I have checked.",
+2.22
+],
+"osric1": [
+"osric",
+"I guarded the wrong door for thirty years. I'd like to try this one.",
+4.24
+],
+"osric2": [
+"osric",
+"All quiet on the south stilts, sir.",
+2.31
+],
+"wenna1": [
+"wenna",
+"I light them at dusk. It's always dusk. I'm very busy.",
+3.26
+],
+"wenna2": [
+"wenna",
+"They float better than you'd think, candles.",
+2.26
+],
+"col1": [
+"col",
+"First loaf in a hundred years. It's mostly reeds. You're welcome.",
+3.42
+],
+"col2": [
+"col",
+"Warm bread. That's how you win a war.",
+1.78
+],
+"agnes1": [
+"agnes",
+"Nobody has been born here in a long time. I kept the towels.",
+4.05
+],
+"agnes2": [
+"agnes",
+"The children sleep when the bell rings. So do I.",
+3.11
+],
+"brand1": [
+"brand",
+"You look like him. The huntsman in the song.",
+2.18
+],
+"brand2": [
+"brand",
+"I'll hold the bridge. You hold everything else.",
+2.51
+],
+"isa1": [
+"isa",
+"I can hear the wood from here. It's complaining.",
+2.53
+],
+"isa2": [
+"isa",
+"I mend nets. And roofs. And now, nets made of roofs.",
+3.38
+],
+"rafe1": [
+"rafe",
+"Did you see my brother out there? No. No, of course not.",
+4.17
+],
+"rafe2": [
+"rafe",
+"There's a light in every window again. Nearly.",
+3.09
+],
+"call1": [
+"lostm",
+"Here! In the roots!",
+1.51
+],
+"free1": [
+"lostm",
+"Lanternrest? It still stands?",
+2.06
+],
+"call2": [
+"lostf",
+"Help! Over here!",
+1.27
+],
+"free2": [
+"lostf",
+"Bless you, hunter. I can find my own way home.",
+2.86
+],
 "lanterntree1": [
 "ferryman",
 "I lit one for every soul I rowed across. I ran out of oil before I ran out of souls.",
@@ -636,6 +866,20 @@
 "guard": "A guard",
 "scribe": "A scribe",
 "gran": "A bell ringer",
-"priest": "A priest"
+"priest": "A priest",
+"nan": "Nan Eelwife",
+"tam": "Tam the boatman",
+"pip": "Pip",
+"hild": "Hild the smith",
+"ysolt": "Ysolt the healer",
+"osric": "Osric",
+"wenna": "Wenna",
+"col": "Col the baker",
+"agnes": "Agnes the midwife",
+"brand": "Brand",
+"isa": "Isa",
+"rafe": "Rafe",
+"lostm": "A voice in the roots",
+"lostf": "A voice in the roots"
 }
 }
