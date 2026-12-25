@@ -32,6 +32,10 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - `mother`, the Hoarmother: `rift` (three lanes), `gale` (a cone that stops turning before it blows, at most five bites) and falling ice. `LORD(kind)` is true for both great lords.
 - Winning an ice road raises `char.off`, so the depth goes up and the wood's story waits where it was.
 
+## 0.8.5: phones and a limit of 30
+
+- `evenly()` never goes below 28 a second (30 on a 45 Hz screen was 22), and touch devices never look for a limiter outside (`new Pace({ out: false })`): a slowish picture on a 120 Hz phone looked like one.
+
 ## 0.8.4: even pictures under a frame limit
 
 - **`src/pace.js`** (shared with Cold Entry): `Pace` decides which refresh gets a picture, so each stays equally long on the screen, and hands the game even time steps; `Sharp` lowers the resolution only when the graphics chip is late, never because of a limit; `src/gauge.js` times that chip.

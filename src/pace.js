@@ -1,11 +1,12 @@
 // The frame limit, and what the game reads from the clock. No drawing, tested in node.
 export const LIMITS = [30, 45, 60, 90, 120];
-const N = 48, HEAR = 16, TRY = 74, near = (r) => { const k = [30, 36, 40, 45, 48, 50, 60, 72, 75, 80, 90, 120].reduce((a, b) => (Math.abs(r / b - 1) < Math.abs(r / a - 1) ? b : a)); return Math.abs(r / k - 1) < 0.045 ? k : r; }, at = (L, k) => L[Math.min(L.length - 1, Math.floor(L.length * k))];
+const N = 48, HEAR = 16, TRY = 74, near = (r, none = r) => { const k = [30, 36, 40, 45, 48, 50, 60, 72, 75, 80, 90, 120].reduce((a, b) => (Math.abs(r / b - 1) < Math.abs(r / a - 1) ? b : a)); return Math.abs(r / k - 1) < 0.045 ? k : none; }, at = (L, k) => L[Math.min(L.length - 1, Math.floor(L.length * k))];
 // Which of the screen's refreshes should be drawn. Always every one, every second one, every third one and so on: a picture that stands for one refresh and the next
 // for two looks like stutter, however many there are. So 60 on a 90 Hz screen is an even 45.
-export const evenly = (hz, limit) => { const r = hz / limit; return r < 1.3 ? 1 : Math.ceil(r - 0.08); };
+export const evenly = (hz, limit) => { const r = hz / limit; let n = r < 1.3 ? 1 : Math.ceil(r - 0.08); while (n > 1 && hz / n < 28) n--; return n; }; // never below 28: a limit of 30 on a 45 Hz screen is 45, not 22
 export class Pace {
-  constructor() { this.tick = 0; this.rate = 0; this.prev = 0; this.last = -1e9; this.n = 1; this.mean = 0; this.owed = 0; this.panel = 0; this.lim = 0; this.fast = 0; this.slow = 0; this.dry = 0; this.busy = this.half = 0; this.few = []; this.ask(); }
+  // out: may something outside hold pictures back? Not on a phone, where a slowish 120 Hz picture only looks like it.
+  constructor({ out = true } = {}) { this.out = out; this.tick = 0; this.rate = 0; this.prev = 0; this.last = -1e9; this.n = 1; this.mean = 0; this.owed = 0; this.panel = 0; this.lim = 0; this.fast = 0; this.slow = 0; this.dry = 0; this.busy = this.half = 0; this.few = []; this.ask(); }
   // hz: what the screen itself really does, when somebody can tell (the Steam Deck's window can). lim: the number on the limiter; it may be an old one, so a new number only means: look again. The browser there goes on believing in 90 after the Deck's limiter has turned the screen down to 60.
   told(hz, lim = 0) { if (hz === this.panel && lim === this.lim) return; this.panel = hz > 20 && hz < 400 ? hz : 0; this.lim = lim; this.ask(); }
   // Look again how the screen beats, and whether something outside the game holds the pictures back.
@@ -19,7 +20,7 @@ export class Pace {
   get missed() { return this.panel > 0 && !this.cap && this.lim > 9 && this.lim < this.panel * 0.97; }
   // Fewer pictures come through than the screen and the game could show: a limiter outside. L: how many came through in the first and in the second half of a look, busy: ms the game itself needs for one.
   // A page that is busy for a second looks much the same, so: where the Deck tells its limit only that number counts; elsewhere both halves must agree, the game itself must have been quick, and it looks again later.
-  outside(L, busy, chip) { if (!this.panel && !chip) return 0; /* a slow graphics chip nobody can time looks exactly like a limiter: draw every refresh and let Sharp find out */ const [p, q] = L, k = near((p + q) / 2); if (!(p > 9 && q > 9) || Math.abs(p / q - 1) > 0.04) return 0; if (this.panel) return this.lim > 9 && this.lim < this.panel * 0.97 && Math.abs(q / this.lim - 1) < 0.04 ? this.lim : 0; return q < (1000 / Math.max(this.tick, busy * 1.25)) * 0.93 && Math.abs(q / k - 1) < 0.03 ? k : 0; }
+  outside(L, busy, chip) { if (!this.out || (!this.panel && !chip)) return 0; /* a slow graphics chip nobody can time looks exactly like a limiter: draw every refresh and let Sharp find out */ const [p, q] = L, k = near((p + q) / 2, 0); if (!k || !(p > 9 && q > 9) || Math.abs(p / q - 1) > 0.04) return 0; if (this.panel) return this.lim > 9 && this.lim < this.panel * 0.97 && Math.abs(q / this.lim - 1) < 0.04 ? this.lim : 0; return q < (1000 / Math.max(this.tick, busy * 1.06)) * 0.93 && Math.abs(q / k - 1) < 0.03 ? k : 0; }
   drain(t) { this.next = t + 3300 / this.real; } // the row of waiting pictures may empty
   // t: time of this refresh, in ms. busy: ms the game itself needs for one, on the processor or the graphics chip. True when a new picture is wanted.
   // Something outside (the Deck's limiter) can only be noticed while every refresh is drawn: leave some out and it has nothing to hold back. A game that then drew every second of 90 believed ones
