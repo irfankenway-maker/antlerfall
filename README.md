@@ -32,9 +32,15 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - `mother`, the Hoarmother: `rift` (three lanes), `gale` (a cone that stops turning before it blows, at most five bites) and falling ice. `LORD(kind)` is true for both great lords.
 - Winning an ice road raises `char.off`, so the depth goes up and the wood's story waits where it was.
 
+## 0.8.6: no delay left behind
+
+- After a busy moment the row of finished pictures is full and refreshes come late. Where a limiter was found but the Deck's rate can't be read, `Pace` now listens again too, first after 3 s and then ever less (`lull`), so the delay goes away. A limiter found before is kept while pictures come no faster than it.
+- `Sharp` takes a raise back at once when pictures get late (`up`), so phones no longer sharpen until they stutter. It judges by the rate really drawn, also at a limit of 30 on a 45 Hz screen.
+- Only phones and tablets by name never look for a limiter: a Deck's own browser may report touch. On a Deck that can't tell its rate, one is looked for again in play (`seek`).
+
 ## 0.8.5: phones and a limit of 30
 
-- `evenly()` never goes below 28 a second (30 on a 45 Hz screen was 22), and touch devices never look for a limiter outside (`new Pace({ out: false })`): a slowish picture on a 120 Hz phone looked like one.
+- `evenly()` never goes below 28 a second (30 on a 45 Hz screen was 22), and phones never look for a limiter outside (`new Pace({ out: false })`): a slowish picture on a 120 Hz phone looked like one.
 
 ## 0.8.4: even pictures under a frame limit
 
