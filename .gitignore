@@ -3,3 +3,6 @@ dist
 shots
 .vercel
 __pycache__
+v*.log
+desktop/app
+desktop/out
