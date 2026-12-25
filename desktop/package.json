@@ -1,7 +1,7 @@
 {
   "name": "antlerfall",
   "productName": "Antlerfall",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "A dark fantasy action RPG in a drowned forest kingdom.",
   "author": "Antlerfall",
   "private": true,
@@ -21,6 +21,7 @@
       "preload.cjs",
       "update.cjs",
       "art.cjs",
+      "screen.cjs",
       "art/**",
       "app/**",
       "!app/sw.js"

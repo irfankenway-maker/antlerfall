@@ -24,8 +24,9 @@ export class Renderer {
     this.sh = new THREE.WebGLRenderTarget(this.q.sh, this.q.sh, { depthTexture: dt, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); U.uShadow.value = dt;
     for (const m of mats) { if (this.q.soft) m.defines.SOFT = 1; else delete m.defines.SOFT; m.needsUpdate = true; } this.w = 0;
   }
+  base() { return this.q.px * Math.min(1, 1100 / Math.max(innerWidth, innerHeight) + .25); } // canvas pixels for one CSS pixel at scale 1
   resize() {
-    const W = innerWidth, H = innerHeight, p = Math.min(devicePixelRatio || 1, 3), k = Math.min(p, this.q.px * Math.min(1, 1100 / Math.max(W, H) + .25)) * this.scale, w = Math.max(320, Math.round(W * k)), h = Math.max(180, Math.round(H * k));
+    const W = innerWidth, H = innerHeight, p = Math.min(devicePixelRatio || 1, 3), k = Math.min(p, this.base() * this.scale), w = Math.max(320, Math.round(W * k)), h = Math.max(180, Math.round(H * k));
     if (w === this.w && h === this.h) return; this.w = w; this.h = h; this.r.setPixelRatio(1); this.r.setSize(w, h, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix();
     this.hdr?.dispose(); this.mips?.forEach(m => m.dispose()); const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     this.hdr = new THREE.WebGLRenderTarget(w, h, { ...o, samples: this.q.msaa, depthBuffer: true }); this.mips = []; let a = w, b = h; for (let i = 0; i < this.q.bloom; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.mips.push(new THREE.WebGLRenderTarget(a, b, { ...o, depthBuffer: false })); }

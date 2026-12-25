@@ -32,6 +32,13 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - `mother`, the Hoarmother: `rift` (three lanes), `gale` (a cone that stops turning before it blows, at most five bites) and falling ice. `LORD(kind)` is true for both great lords.
 - Winning an ice road raises `char.off`, so the depth goes up and the wood's story waits where it was.
 
+## 0.8.4: even pictures under a frame limit
+
+- **`src/pace.js`** (shared with Cold Entry): `Pace` decides which refresh gets a picture, so each stays equally long on the screen, and hands the game even time steps; `Sharp` lowers the resolution only when the graphics chip is late, never because of a limit; `src/gauge.js` times that chip.
+- **On the Deck** `desktop/screen.cjs` reads the true refresh rate and limit that gamescope writes on X display :0. The browser is never told when the Deck's limit turns an OLED screen from 90 down to 60.
+- 60 on a 90 Hz screen is an even 45, and Settings says so.
+- `node scripts/rate.mjs [url]` plays the real loop through 16 pairs of screen and limiter; `node --test tests/pace.test.mjs` tests the parts.
+
 ## 0.8.3: the Steam Deck file
 
 - **`desktop/`** is one full-screen Electron window around the same built game. `update.cjs` looks at the latest GitHub release, fetches a newer file beside the running one, checks its sha256 and swaps it in; the next start (or "Update now") is the new version. `art.cjs` puts the four pictures of `desktop/art/` into the Steam library.
