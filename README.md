@@ -37,6 +37,8 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - **`src/pace.js`** (shared with Cold Entry): `Pace` decides which refresh gets a picture, so each stays equally long on the screen, and hands the game even time steps; `Sharp` lowers the resolution only when the graphics chip is late, never because of a limit; `src/gauge.js` times that chip.
 - **On the Deck** `desktop/screen.cjs` reads the true refresh rate and limit that gamescope writes on X display :0. The browser is never told when the Deck's limit turns an OLED screen from 90 down to 60.
 - 60 on a 90 Hz screen is an even 45, and Settings says so.
+- **Without a chip timer** (many phones) a limiter is never guessed at: a slow graphics chip looks exactly the same. On the Deck a limit below the screen's rate is looked for again until it is found, and a full row of waiting pictures is emptied by listening again.
+- The odds of a beast's attack, the cloak and the water's ripples no longer depend on the frame rate.
 - `node scripts/rate.mjs [url]` plays the real loop through 16 pairs of screen and limiter; `node --test tests/pace.test.mjs` tests the parts.
 
 ## 0.8.3: the Steam Deck file

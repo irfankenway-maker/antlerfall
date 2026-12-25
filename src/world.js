@@ -116,11 +116,12 @@ const TILE = 10, Q = 26; for (let b = 0; b < TILE; b++) for (let a = 0; a < TILE
   level(v, dt) { U.uLv.value += (v - U.uLv.value) * Math.min(1, dt * 1.4); this.water.position.y = U.uLv.value; } // how high the water stands
   drop(x, z, size = .5, power = .5) { if (this.dn > 15) return; const u = (x - this.rc.x) / RIP + .5, v = (z - this.rc.y) / RIP + .5; if (u < 0 || v < 0 || u > 1 || v > 1) return; this.drops[this.dn++].set(u, v, size / RIP, power); }
   update(dt, full, focus) {
-    const tx = RIP / 256, cx = Math.round(focus.x / tx) * tx, cz = Math.round(focus.z / tx) * tx; this.shift.x += (cx - this.rc.x) / RIP; this.shift.y += (cz - this.rc.y) / RIP; for (let i = 0; i < this.dn; i++) { this.drops[i].x -= (cx - this.rc.x) / RIP; this.drops[i].y -= (cz - this.rc.y) / RIP; } this.rc.set(cx, cz);
     if ((this.ln = (this.ln || 0) - dt) <= 0) { this.ln = .3; const d = v => Math.hypot(v.x - focus.x, v.z - focus.z) - (v.big || 0), L = [...this.lamps].sort((a, b) => d(a) - d(b)).slice(0, 4); this.near = this.near.map(v => L.includes(v) ? v : null); for (const v of L) if (!this.near.includes(v)) this.near[this.near.indexOf(null)] = v; }
     const t = U.uTime.value; this.boatMeshes.forEach((b, i) => { b.position.y = .0 + Math.sin(t * .9 + i * 2) * .035; b.rotation.z = Math.sin(t * .7 + i) * .035; b.rotation.x = Math.sin(t * .55 + i * 3) * .02; });
     this.near.forEach((v, i) => { const far = Math.hypot(v.x - focus.x, v.z - focus.z), k = Math.min(1, Math.max(0, (30 - far) / 8)), f = k * (1 + .12 * Math.sin(t * 9 + i * 5) + .1 * Math.sin(t * 23 + i * 9) * Math.sin(t * 3.1 + i)); U.uLP.value[i].set(v.x, v.y, v.z, v.r); U.uLC.value[i].set(v.c[0] * f, v.c[1] * f, v.c[2] * f); });
-    this.acc = Math.min((this.acc || 0) + dt, .05); while (this.acc > 1 / 60) { this.acc -= 1 / 60; for (let i = this.dn; i < 16; i++) this.drops[i].set(9, 9, 1, 0); this.sim.uniforms.t.value = this.rip[0].texture; full(this.sim, this.rip[1]); this.rip.reverse(); this.dn = 0; this.shift.set(0, 0); } this.uR.value = this.rip[0].texture;
+    this.acc = Math.min((this.acc || 0) + dt, .05); if (this.acc > 1 / 60) { // the water's window moves only together with a step of its waves
+      const tx = RIP / 256, cx = Math.round(focus.x / tx) * tx, cz = Math.round(focus.z / tx) * tx; this.shift.x += (cx - this.rc.x) / RIP; this.shift.y += (cz - this.rc.y) / RIP; for (let i = 0; i < this.dn; i++) { this.drops[i].x -= (cx - this.rc.x) / RIP; this.drops[i].y -= (cz - this.rc.y) / RIP; } this.rc.set(cx, cz);
+    } while (this.acc > 1 / 60) { this.acc -= 1 / 60; for (let i = this.dn; i < 16; i++) this.drops[i].set(9, 9, 1, 0); this.sim.uniforms.t.value = this.rip[0].texture; full(this.sim, this.rip[1]); this.rip.reverse(); this.dn = 0; this.shift.set(0, 0); } this.uR.value = this.rip[0].texture;
   }
 }
 function MAXLS() { return 7; }
