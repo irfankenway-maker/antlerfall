@@ -12,19 +12,19 @@ exports.watch = (tell) => {
   const SOON = +process.env.AF_SOON || 60e3, dir = path.dirname(file), mark = `.${path.basename(file)}.`;
   const sweep = (keep) => { for (const f of fs.readdirSync(dir)) if (f.startsWith(mark) && f.endsWith('.part') && f !== keep) fs.rmSync(path.join(dir, f), { force: true }); };
   async function check() {
-    if (busy) return; busy = true;
+    if (busy) return; busy = true; const cut = new AbortController(), signal = cut.signal; let still = setTimeout(() => cut.abort(), 60e3); const alive = () => { clearTimeout(still); still = setTimeout(() => cut.abort(), 60e3); }; // nothing for a minute: give up, and carry on later
     try {
-      const r = await net.fetch(FEED, { headers: { accept: 'application/vnd.github+json' }, cache: 'no-store' }); if (!r.ok) return; const rel = await r.json(), a = rel.assets?.find((x) => x.name === NAME && x.state === 'uploaded'), sum = /^sha256:([0-9a-f]{64})$/.exec(a?.digest || '')?.[1];
+      const r = await net.fetch(FEED, { signal, headers: { accept: 'application/vnd.github+json' }, cache: 'no-store' }); if (!r.ok) return; const rel = await r.json(), a = rel.assets?.find((x) => x.name === NAME && x.state === 'uploaded'), sum = /^sha256:([0-9a-f]{64})$/.exec(a?.digest || '')?.[1];
       if (!sum || !/^v?\d+\.\d+\.\d+$/.test(rel.tag_name) || !newer(rel.tag_name, have)) { sweep(); return; }
       // A download that was cut off carries on from where it stopped.
       const part = path.join(dir, `${mark}${sum.slice(0, 12)}.part`), version = rel.tag_name.replace(/^v/, ''); sweep(path.basename(part)); let got = fs.existsSync(part) ? fs.statSync(part).size : 0;
       if (got < a.size) {
-        const d = await net.fetch(a.browser_download_url, { headers: got ? { range: `bytes=${got}-` } : {} }); if (!d.ok) return; if (d.status !== 206) got = 0; const out = await fs.promises.open(part, got ? 'a' : 'w'); let shown = -1;
-        try { for await (const c of d.body) { await out.write(c); got += c.length; const p = Math.floor(got / a.size * 100); if (p !== shown) { shown = p; tell({ version, percent: Math.min(99, p) }); } } await out.sync(); } finally { await out.close(); }
+        const d = await net.fetch(a.browser_download_url, { signal, headers: got ? { range: `bytes=${got}-` } : {} }); if (!d.ok) return; if (d.status !== 206) got = 0; const out = await fs.promises.open(part, got ? 'a' : 'w'); let shown = -1;
+        try { for await (const c of d.body) { alive(); await out.write(c); got += c.length; const p = Math.floor(got / a.size * 100); if (p !== shown) { shown = p; tell({ version, percent: Math.min(99, p) }); } } await out.sync(); } finally { await out.close(); }
       }
       if (await hashOf(part) !== sum) { fs.rmSync(part, { force: true }); tell(null); return; }
       fs.chmodSync(part, 0o755); fs.renameSync(part, file); have = version; tell({ version, ready: true });
-    } catch (e) { console.log('update:', e.message); tell(have === app.getVersion() ? null : { version: have, ready: true }); if (++lost < 6) setTimeout(check, lost * SOON); } finally { busy = false; }
+    } catch (e) { console.log('update:', e.message); tell(have === app.getVersion() ? null : { version: have, ready: true }); if (++lost < 6) setTimeout(check, lost * SOON); } finally { clearTimeout(still); busy = false; }
   }
   setTimeout(check, 4000); setInterval(check, EVERY);
 };

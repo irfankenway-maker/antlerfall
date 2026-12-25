@@ -32,6 +32,14 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - `mother`, the Hoarmother: `rift` (three lanes), `gale` (a cone that stops turning before it blows, at most five bites) and falling ice. `LORD(kind)` is true for both great lords.
 - Winning an ice road raises `char.off`, so the depth goes up and the wood's story waits where it was.
 
+## 0.8.3: the Steam Deck file
+
+- **`desktop/`** is one full-screen Electron window around the same built game. `update.cjs` looks at the latest GitHub release, fetches a newer file beside the running one, checks its sha256 and swaps it in; the next start (or "Update now") is the new version. `art.cjs` puts the four pictures of `desktop/art/` into the Steam library.
+- **A release** is: raise the version in package.json, package-lock.json, desktop/package.json and desktop/package-lock.json, then publish a GitHub release `vX.Y.Z`. The workflow builds and attaches `Antlerfall-SteamDeck.AppImage`.
+- **In the page** `window.deck` is there only on the Deck: controller first, no touch or keyboard rows in Settings, Quit on the title, sound from the start, a pause when the Deck sleeps or another window comes up.
+- `node scripts/steam.mjs` redraws the Steam pictures (needs `npx vite`); `node scripts/deck.mjs FILE FOLDER` plays the finished file with a made-up controller, listens for sound, and tests an update with `AF_FEED`.
+- Also: gear of a new rarity no longer borrows the old model's triangles (a fault of 0.8.2).
+
 ## 0.8.2: a lighter, clearer fight
 
 - `lighten()` in `assets.js` builds a second, short index for big models; the shadow pass in `render.js` uses it. Trees use a merged index everywhere. Beasts outside the view are not drawn (`Crowd.draw`).

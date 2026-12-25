@@ -1,5 +1,5 @@
 // The Steam Deck and Linux build: one full-screen window around the same game, with its files inside.
-const { app, BrowserWindow, Menu, ipcMain, net, powerSaveBlocker, protocol, session } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, net, powerMonitor, powerSaveBlocker, protocol, session } = require('electron');
 const update = require('./update.cjs'), { dress } = require('./art.cjs'), path = require('node:path'), { pathToFileURL } = require('node:url');
 const ROOT = path.join(__dirname, 'app'), HOME = 'game://play/', window_ = process.argv.includes('--window');
 // Gamescope and the desktop both serve X11. The Deck's graphics driver is fine, so never fall back to software for being "unknown".
@@ -14,6 +14,7 @@ app.whenReady().then(() => {
   w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(HOME)) e.preventDefault(); });
 
   ipcMain.on('quit', () => app.quit()); ipcMain.on('restart', update.restart);
+  const rest = (on) => { if (!w.isDestroyed()) w.webContents.send('sleep', on); }; powerMonitor.on('suspend', () => rest(true)); powerMonitor.on('resume', () => rest(false)); w.on('blur', () => rest(true)); w.on('focus', () => rest(false));   // the page never counts as hidden here, so say when it is
   let news = null; update.watch((u) => { news = u; if (!w.isDestroyed()) w.webContents.send('update', u); }); w.webContents.on('did-finish-load', () => news && w.webContents.send('update', news));
   w.webContents.on('render-process-gone', (_, d) => { if (d.reason !== 'clean-exit') w.reload(); });
   w.loadURL(HOME + (process.env.AF_QUERY || ''));
