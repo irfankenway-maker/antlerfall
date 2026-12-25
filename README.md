@@ -32,6 +32,11 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - `mother`, the Hoarmother: `rift` (three lanes), `gale` (a cone that stops turning before it blows, at most five bites) and falling ice. `LORD(kind)` is true for both great lords.
 - Winning an ice road raises `char.off`, so the depth goes up and the wood's story waits where it was.
 
+## 0.8.7: nor after a long fight
+
+- 0.2 s after a busy moment `Pace` leaves out two pictures (`heat`, `owe`), so what piled up behind it doesn't stay as delay; and it never listens again while the game itself is too slow, so `Sharp` can act.
+- `CHROME=/path node scripts/fight.mjs` plays the built game through a minute of busy moments and a too heavy fight on a pretend Deck.
+
 ## 0.8.6: no delay left behind
 
 - After a busy moment the row of finished pictures is full and refreshes come late. Where a limiter was found but the Deck's rate can't be read, `Pace` now listens again too, first after 3 s and then ever less (`lull`), so the delay goes away. A limiter found before is kept while pictures come no faster than it.
