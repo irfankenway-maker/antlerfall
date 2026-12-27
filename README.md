@@ -32,6 +32,12 @@ A dark fantasy action role-playing game in real 3D, seen from above, for the pho
 - `mother`, the Hoarmother: `rift` (three lanes), `gale` (a cone that stops turning before it blows, at most five bites) and falling ice. `LORD(kind)` is true for both great lords.
 - Winning an ice road raises `char.off`, so the depth goes up and the wood's story waits where it was.
 
+## 0.9.0: patch notes in the game
+
+- `src/notes.js` holds what changed, version by version, in the player's words. **Every release needs an entry there**; `tests/notes.test.mjs` fails without one.
+- The page "What's new" opens from the title and from the version number in Settings. `store.read` is the last version somebody has read up to; it decides the small light on the title.
+- Settings, What's new and Quit are a light row under the title's main choices, so the title fits at 740x360 up to the Deck with everything on it.
+
 ## 0.8.7: nor after a long fight
 
 - 0.2 s after a busy moment `Pace` leaves out two pictures (`heat`, `owe`), so what piled up behind it doesn't stay as delay; and it never listens again while the game itself is too slow, so `Sharp` can act.
